@@ -1,6 +1,5 @@
-import { Headphones, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { thumbnailUrl } from '@/lib/youtube'
 import { getScore } from './score'
@@ -28,32 +27,24 @@ export function ListeningHome({ sessions, onStart, onOpen, onDelete }) {
   const finished = sessions.filter((s) => s.status === 'finished')
 
   return (
-    <div className="mx-auto flex min-h-(--app-height) max-w-md flex-col gap-6 p-4">
-      <header className="flex items-center gap-2 pt-2">
-        <Headphones className="size-6" />
-        <h1 className="text-xl font-semibold">Listening practice</h1>
-        <ThemeToggle className="ml-auto" />
-      </header>
+    <Tabs defaultValue="playlists">
+      <TabsList className="w-full">
+        <TabsTrigger value="playlists">Playlists</TabsTrigger>
+        <TabsTrigger value="mine">My practice{sessions.length > 0 ? ` (${sessions.length})` : ''}</TabsTrigger>
+      </TabsList>
 
-      <Tabs defaultValue="playlists">
-        <TabsList className="w-full">
-          <TabsTrigger value="playlists">Playlists</TabsTrigger>
-          <TabsTrigger value="mine">My practice{sessions.length > 0 ? ` (${sessions.length})` : ''}</TabsTrigger>
-        </TabsList>
+      <TabsContent value="playlists" className="pt-2">
+        <PlaylistsPanel sessions={sessions} onPickVideo={handlePickVideo} />
+      </TabsContent>
 
-        <TabsContent value="playlists" className="pt-2">
-          <PlaylistsPanel sessions={sessions} onPickVideo={handlePickVideo} />
-        </TabsContent>
-
-        <TabsContent value="mine" className="flex flex-col gap-6 pt-2">
-          <SessionList title="In progress" sessions={inProgress} onOpen={onOpen} onDelete={onDelete} />
-          <SessionList title="History" sessions={finished} onOpen={onOpen} onDelete={onDelete} />
-          {sessions.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground">Your practice sessions will show up here.</p>
-          )}
-        </TabsContent>
-      </Tabs>
-    </div>
+      <TabsContent value="mine" className="flex flex-col gap-6 pt-2">
+        <SessionList title="In progress" sessions={inProgress} onOpen={onOpen} onDelete={onDelete} />
+        <SessionList title="History" sessions={finished} onOpen={onOpen} onDelete={onDelete} />
+        {sessions.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">Your practice sessions will show up here.</p>
+        )}
+      </TabsContent>
+    </Tabs>
   )
 }
 

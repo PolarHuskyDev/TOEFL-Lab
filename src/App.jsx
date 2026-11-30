@@ -1,18 +1,81 @@
 import { useState } from 'react'
+import { BookOpen, Headphones } from 'lucide-react'
 import { useSessions } from '@/hooks/use-sessions'
+import { useReadingSessions } from '@/hooks/use-reading-sessions'
+import { ThemeToggle } from '@/components/theme-toggle'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ListeningHome } from '@/features/listening/ListeningHome'
 import { ListeningPractice } from '@/features/listening/ListeningPractice'
 import { ListeningReview } from '@/features/listening/ListeningReview'
 import { SessionLayout } from '@/features/listening/SessionLayout'
 import { finalizeSections } from '@/features/listening/score'
+import { ReadingHome } from '@/features/reading/ReadingHome'
+import { ReadingLayout } from '@/features/reading/ReadingLayout'
+import { ReadingPractice } from '@/features/reading/ReadingPractice'
+import { ReadingReview } from '@/features/reading/ReadingReview'
+import { getReadingTest } from '@/data/reading'
 import { fetchVideoTitle } from '@/lib/youtube'
+
+const AREA_KEY = 'toefl-lab:area'
+
+function loadArea() {
+  try {
+    return localStorage.getItem(AREA_KEY) === 'reading' ? 'reading' : 'listening'
+  } catch {
+    return 'listening'
+  }
+}
 
 function App() {
   const { sessions, createSession, updateSession, deleteSession } = useSessions()
+  const reading = useReadingSessions()
   const [view, setView] = useState({ name: 'home' })
+  const [area, setArea] = useState(loadArea)
+
+  const goHome = () => setView({ name: 'home' })
+
+  function changeArea(next) {
+    setArea(next)
+    try {
+      localStorage.setItem(AREA_KEY, next)
+    } catch {
+      // ignore
+    }
+  }
+
+  function startReading(test) {
+    const id = reading.createSession(test)
+    setView({ name: 'reading', sessionId: id })
+  }
+
+  if (view.name === 'reading') {
+    const readingSession = reading.sessions.find((s) => s.id === view.sessionId)
+    const test = readingSession && getReadingTest(readingSession.testId)
+    if (readingSession && test) {
+      const finished = readingSession.status === 'finished'
+      return (
+        <ReadingLayout
+          title={test.title}
+          subtitle={finished ? 'Review' : `Module ${readingSession.module + 1} of ${test.modules.length}`}
+          onExit={goHome}
+        >
+          {finished ? (
+            <ReadingReview test={test} session={readingSession} onRetry={() => startReading(test)} onDone={goHome} />
+          ) : (
+            <ReadingPractice
+              key={readingSession.id}
+              test={test}
+              session={readingSession}
+              onChange={(patch) => reading.updateSession(readingSession.id, patch)}
+              onFinish={() => reading.updateSession(readingSession.id, { status: 'finished', page: 0 })}
+            />
+          )}
+        </ReadingLayout>
+      )
+    }
+  }
 
   const session = sessions.find((s) => s.id === view.sessionId)
-  const goHome = () => setView({ name: 'home' })
 
   // Practice and review share the same layout so the video player stays mounted when switching.
   if ((view.name === 'practice' || view.name === 'review') && session) {
@@ -50,20 +113,50 @@ function App() {
   }
 
   return (
-    <ListeningHome
-      sessions={sessions}
-      onStart={(data) => {
-        const id = createSession(data)
-        setView({ name: 'practice', sessionId: id })
-        if (!data.title) {
-          fetchVideoTitle(data.videoId).then((title) => {
-            if (title) updateSession(id, (s) => (s.title ? {} : { title }))
-          })
-        }
-      }}
-      onOpen={(s) => setView({ name: s.status === 'finished' ? 'review' : 'practice', sessionId: s.id })}
-      onDelete={deleteSession}
-    />
+    <div className="mx-auto flex min-h-(--app-height) max-w-md flex-col gap-4 p-4">
+      <header className="flex items-center gap-2 pt-2">
+        <img src="/logo.png" alt="" className="size-7 rounded-md" />
+        <h1 className="text-xl font-semibold">TOEFL Lab</h1>
+        <ThemeToggle className="ml-auto" />
+      </header>
+
+      <Tabs value={area} onValueChange={changeArea}>
+        <TabsList className="h-10! w-full">
+          <TabsTrigger value="listening">
+            <Headphones />
+            Listening
+          </TabsTrigger>
+          <TabsTrigger value="reading">
+            <BookOpen />
+            Reading
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {area === 'listening' ? (
+        <ListeningHome
+          sessions={sessions}
+          onStart={(data) => {
+            const id = createSession(data)
+            setView({ name: 'practice', sessionId: id })
+            if (!data.title) {
+              fetchVideoTitle(data.videoId).then((title) => {
+                if (title) updateSession(id, (s) => (s.title ? {} : { title }))
+              })
+            }
+          }}
+          onOpen={(s) => setView({ name: s.status === 'finished' ? 'review' : 'practice', sessionId: s.id })}
+          onDelete={deleteSession}
+        />
+      ) : (
+        <ReadingHome
+          sessions={reading.sessions}
+          onStart={startReading}
+          onOpen={(s) => setView({ name: 'reading', sessionId: s.id })}
+          onDelete={reading.deleteSession}
+        />
+      )}
+    </div>
   )
 }
 

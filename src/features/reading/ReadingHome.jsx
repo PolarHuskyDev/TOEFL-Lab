@@ -1,0 +1,101 @@
+import { BookOpen, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { READING_TESTS, getReadingTest } from '@/data/reading'
+import { buildModule, getScore } from './model'
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function ReadingHome({ sessions, onStart, onOpen, onDelete }) {
+  const finished = sessions.filter((s) => s.status === 'finished')
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-medium text-muted-foreground">Tests</h2>
+        <ul className="flex flex-col gap-2">
+          {READING_TESTS.map((test) => (
+            <TestItem
+              key={test.id}
+              test={test}
+              sessions={sessions.filter((s) => s.testId === test.id)}
+              onStart={onStart}
+              onOpen={onOpen}
+            />
+          ))}
+        </ul>
+      </section>
+
+      {finished.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-muted-foreground">History</h2>
+          <ul className="flex flex-col gap-2">
+            {finished.map((s) => (
+              <HistoryItem key={s.id} session={s} onOpen={onOpen} onDelete={onDelete} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function TestItem({ test, sessions, onStart, onOpen }) {
+  const questionCount = test.modules.reduce((n, m) => n + buildModule(m).questions.length, 0)
+  const inProgress = sessions.find((s) => s.status === 'in-progress')
+  const lastFinished = sessions.find((s) => s.status === 'finished')
+
+  let status = `${test.modules.length} modules · ${questionCount} questions`
+  if (inProgress) status = `In progress · Module ${inProgress.module + 1}`
+  else if (lastFinished) {
+    const { correct, total } = getScore(test, lastFinished)
+    status += ` · Last: ${correct}/${total}`
+  }
+
+  return (
+    <li className="flex items-center gap-3 rounded-lg border p-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+        <BookOpen className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{test.title}</p>
+        <p className="text-xs text-muted-foreground">{status}</p>
+      </div>
+      {inProgress ? (
+        <Button size="sm" onClick={() => onOpen(inProgress)}>
+          Continue
+        </Button>
+      ) : (
+        <Button size="sm" variant={lastFinished ? 'outline' : 'default'} onClick={() => onStart(test)}>
+          {lastFinished ? 'Retry' : 'Start'}
+        </Button>
+      )}
+    </li>
+  )
+}
+
+function HistoryItem({ session, onOpen, onDelete }) {
+  const test = getReadingTest(session.testId)
+  const { correct, total } = getScore(test, session)
+
+  return (
+    <li className="flex items-center gap-3 rounded-lg border p-2 pl-3">
+      <button type="button" onClick={() => onOpen(session)} className="min-w-0 flex-1 text-left">
+        <p className="truncate text-sm font-medium">{test.title}</p>
+        <p className="text-xs text-muted-foreground">{dateFormat.format(session.updatedAt)}</p>
+        <p className="text-xs">
+          {correct}/{total} correct · {Math.round((correct / total) * 100)}%
+        </p>
+      </button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Delete"
+        onClick={() => {
+          if (window.confirm('Delete this attempt?')) onDelete(session.id)
+        }}
+      >
+        <Trash2 />
+      </Button>
+    </li>
+  )
+}
