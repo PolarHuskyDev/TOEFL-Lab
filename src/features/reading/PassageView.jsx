@@ -26,6 +26,16 @@ export function PassageView({ item }) {
         </div>
       )}
       {item.title && <h3 className="font-semibold">{item.title}</h3>}
+      {item.fields && (
+        <dl className="flex flex-col text-base">
+          {item.fields.map((f) => (
+            <div key={f.label}>
+              <dt className="inline font-semibold">{f.label}: </dt>
+              <dd className="inline break-words">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {item.body.map((p, i) => (
         <p key={i} className="text-base leading-relaxed">
           {p}
