@@ -30,29 +30,47 @@ export function CompleteWords({ text, start, answers, onAnswer, focus, review = 
             {review ? (
               <ReviewBlank value={value} question={question} />
             ) : (
-              <input
-                ref={(el) => {
-                  refs.current[part.index] = el
-                }}
-                value={value}
-                maxLength={part.answer.length}
-                placeholder={'_'.repeat(part.answer.length)}
-                aria-label={`Question ${index + 1}`}
-                autoCapitalize="off"
-                autoCorrect="off"
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => {
-                  const next = e.target.value.replace(/\s/g, '')
-                  onAnswer(index, next || null)
-                  if (next.length >= part.answer.length) refs.current[part.index + 1]?.focus()
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Backspace' && !value) refs.current[part.index - 1]?.focus()
-                }}
-                style={{ width: `calc(${part.answer.length}ch + 0.75rem)` }}
-                className="mx-0.5 rounded-md border border-input bg-muted/50 px-1.5 py-0.5 font-mono text-base leading-tight outline-none placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-              />
+              <span className="group relative ml-px inline-flex gap-[3px] align-baseline">
+                {/* One underlined cell per missing letter, so the count is always visible. */}
+                {Array.from({ length: part.answer.length }, (_, c) => (
+                  <span
+                    key={c}
+                    aria-hidden
+                    className={cn(
+                      'inline-block w-[1.15ch] border-b-2 border-muted-foreground/60 text-center font-mono font-semibold leading-tight',
+                      c === value.length && 'group-focus-within:border-primary group-focus-within:bg-primary/10',
+                    )}
+                  >
+                    {value[c] ?? ' '}
+                  </span>
+                ))}
+                <input
+                  ref={(el) => {
+                    refs.current[part.index] = el
+                  }}
+                  value={value}
+                  maxLength={part.answer.length}
+                  aria-label={`Question ${index + 1}, ${part.answer.length} letters`}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => {
+                    const next = e.target.value.replace(/\s/g, '')
+                    onAnswer(index, next || null)
+                    if (next.length >= part.answer.length) refs.current[part.index + 1]?.focus()
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Backspace' && !value) refs.current[part.index - 1]?.focus()
+                  }}
+                  // Always type at the end: the real caret is hidden, the highlighted cell shows where you are.
+                  onSelect={(e) => {
+                    const end = e.target.value.length
+                    if (e.target.selectionStart !== end) e.target.setSelectionRange(end, end)
+                  }}
+                  className="absolute inset-0 w-full bg-transparent text-base text-transparent caret-transparent outline-none selection:bg-transparent"
+                />
+              </span>
             )}
           </span>
         )
