@@ -1,30 +1,45 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { OPTIONS, buildModule, getModuleScore, getScore, isAnswered, isCorrect } from './model'
+import { OPTIONS, buildModule, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect } from './model'
 import { CompleteWords } from './CompleteWords'
 import { PassageView } from './PassageView'
 import { QuestionView } from './QuestionView'
+import { TranslationPanel } from './Translate'
 
 export function ReadingReview({ test, session, onRetry, onDone }) {
   const { total, correct } = getScore(test, session)
   const percent = total > 0 ? Math.round((correct / total) * 100) : 0
+  const lookedUp = getLookedUpWords(session)
 
   return (
     <>
       <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
-        <div className="rounded-lg border p-4 text-center">
-          <p className="text-sm text-muted-foreground">Score</p>
-          <p className="text-4xl font-semibold tabular-nums">
-            {correct}/{total}
-          </p>
-          <p className="text-sm text-muted-foreground">{percent}%</p>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-lg border p-4 text-center">
+            <p className="text-sm text-muted-foreground">Score</p>
+            <p className="text-4xl font-semibold tabular-nums">
+              {correct}/{total}
+            </p>
+            <p className="text-sm text-muted-foreground">{percent}%</p>
+          </div>
+          <div className="rounded-lg border p-4 text-center">
+            <p className="text-sm text-muted-foreground">Words looked up</p>
+            <p className="text-4xl font-semibold tabular-nums">{lookedUp.length}</p>
+            <p className="text-sm text-muted-foreground">
+              {session.lookups?.length ?? 0} lookup{session.lookups?.length === 1 ? '' : 's'}
+            </p>
+          </div>
         </div>
+
+        {lookedUp.length > 0 && <LookedUpWords words={lookedUp} glossary={test.glossary} />}
 
         {test.modules.map((module, m) => (
           <ModuleReview key={m} test={test} session={session} moduleIndex={m} />
         ))}
       </main>
+
+      <TranslationPanel />
 
       <footer className="grid grid-cols-2 gap-2 border-t p-3">
         <Button variant="outline" size="lg" onClick={onRetry}>
@@ -35,6 +50,24 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
         </Button>
       </footer>
     </>
+  )
+}
+
+/** Vocabulary list: words translated during the practice, in the order they were first looked up. */
+function LookedUpWords({ words, glossary }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-semibold">Words looked up</h2>
+      <ul className="divide-y rounded-lg border">
+        {words.map(({ word, count }) => (
+          <li key={word} className="flex items-baseline gap-3 px-3 py-2 text-sm">
+            <span className="font-semibold">{word}</span>
+            <span className="min-w-0 flex-1 text-muted-foreground">{glossary?.[word] ?? '—'}</span>
+            {count > 1 && <span className="shrink-0 tabular-nums text-muted-foreground">×{count}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

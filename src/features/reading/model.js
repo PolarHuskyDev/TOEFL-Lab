@@ -102,3 +102,10 @@ export function getScore(test, session) {
 export function emptyAnswers(test) {
   return test.modules.map((m) => buildModule(m).questions.map(() => null))
 }
+
+/** Distinct words looked up in a session, in the order they were first looked up, with how many times. */
+export function getLookedUpWords(session) {
+  const counts = new Map()
+  for (const { word } of session.lookups ?? []) counts.set(word, (counts.get(word) ?? 0) + 1)
+  return [...counts].map(([word, count]) => ({ word, count }))
+}

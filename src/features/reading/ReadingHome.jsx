@@ -1,4 +1,5 @@
 import { BookOpen, Trash2 } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { READING_TESTS, getReadingTest } from '@/data/reading'
 import { buildModule, getScore } from './model'
@@ -74,6 +75,7 @@ function TestItem({ test, sessions, onStart, onOpen }) {
 }
 
 function HistoryItem({ session, onOpen, onDelete }) {
+  const confirm = useConfirm()
   const test = getReadingTest(session.testId)
   const { correct, total } = getScore(test, session)
 
@@ -90,8 +92,14 @@ function HistoryItem({ session, onOpen, onDelete }) {
         variant="ghost"
         size="icon"
         aria-label="Delete"
-        onClick={() => {
-          if (window.confirm('Delete this attempt?')) onDelete(session.id)
+        onClick={async () => {
+          const ok = await confirm({
+            title: 'Delete this attempt?',
+            description: 'Your answers and score for this attempt will be removed.',
+            confirmText: 'Delete',
+            destructive: true,
+          })
+          if (ok) onDelete(session.id)
         }}
       >
         <Trash2 />

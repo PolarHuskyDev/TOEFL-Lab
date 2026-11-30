@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check reading glossaries
+        run: pnpm check:glossary
+
       - name: Build web
         run: pnpm build
         env:

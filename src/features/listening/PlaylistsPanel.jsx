@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { usePlaylists } from '@/hooks/use-playlists'
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { getScore } from './score'
 
 export function PlaylistsPanel({ sessions, onPickVideo }) {
+  const confirm = useConfirm()
   const { playlists, loading, refresh, addPlaylist, removePlaylist, enabled } = usePlaylists()
   const [adding, setAdding] = useState(false)
   const [open, setOpen] = useState(() => new Set(playlists[0] ? [playlists[0].id] : []))
@@ -97,10 +99,14 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
                   size="icon"
                   className="mr-2"
                   aria-label="Remove playlist"
-                  onClick={() => {
-                    if (window.confirm(`Remove "${playlist.name}"? Your practice history is kept.`)) {
-                      removePlaylist(playlist.id)
-                    }
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Remove "${playlist.name}"?`,
+                      description: 'Your practice history is kept.',
+                      confirmText: 'Remove',
+                      destructive: true,
+                    })
+                    if (ok) removePlaylist(playlist.id)
                   }}
                 >
                   <Trash2 />

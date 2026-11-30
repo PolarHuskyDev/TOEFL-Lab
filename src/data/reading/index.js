@@ -4,6 +4,7 @@
  * Test format:
  * {
  *   id, title,
+ *   glossary,                       // { [word]: 'Spanish translation' } — every word of the test, see below
  *   modules: [{ items: Item[] }],   // you can't go back to a module once the next one starts
  * }
  *
@@ -17,7 +18,14 @@
  *     fields: { label, value }[] — labeled lines shown before the body ("From:", "Date:", ...).
  *     questions: { prompt, options: [A, B, C, D], answer: 'A' | 'B' | 'C' | 'D' }[]
  *
- * To add a test: create practice-N.js and add it to READING_TESTS.
+ * Glossary: translations shown in translate mode. Keys are words as normalized by normalizeWord
+ * (src/lib/words.js): lowercase, straight apostrophe, no possessive 's ("planet’s" → "planet").
+ *
+ * To add a test:
+ *   1. Create practice-N.js and add it to READING_TESTS.
+ *   2. Create practice-N.glossary.js and import it as `glossary` in practice-N.js.
+ *   3. Run `pnpm check:glossary --missing` to list the words to translate, and repeat until
+ *      `pnpm check:glossary` reports 0 missing (CI fails otherwise).
  */
 import practice1 from './practice-1'
 import practice2 from './practice-2'

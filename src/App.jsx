@@ -13,6 +13,7 @@ import { ReadingHome } from '@/features/reading/ReadingHome'
 import { ReadingLayout } from '@/features/reading/ReadingLayout'
 import { ReadingPractice } from '@/features/reading/ReadingPractice'
 import { ReadingReview } from '@/features/reading/ReadingReview'
+import { TranslateProvider } from '@/features/reading/Translate'
 import { getReadingTest } from '@/data/reading'
 import { fetchVideoTitle } from '@/lib/youtube'
 
@@ -53,24 +54,33 @@ function App() {
     const test = readingSession && getReadingTest(readingSession.testId)
     if (readingSession && test) {
       const finished = readingSession.status === 'finished'
+      // Only words translated while practicing count; translating in review is not recorded.
+      const recordLookup = finished
+        ? undefined
+        : (word) =>
+            reading.updateSession(readingSession.id, (s) => ({
+              lookups: [...(s.lookups ?? []), { word, module: s.module, page: s.page, at: Date.now() }],
+            }))
       return (
-        <ReadingLayout
-          title={test.title}
-          subtitle={finished ? 'Review' : `Module ${readingSession.module + 1} of ${test.modules.length}`}
-          onExit={goHome}
-        >
-          {finished ? (
-            <ReadingReview test={test} session={readingSession} onRetry={() => startReading(test)} onDone={goHome} />
-          ) : (
-            <ReadingPractice
-              key={readingSession.id}
-              test={test}
-              session={readingSession}
-              onChange={(patch) => reading.updateSession(readingSession.id, patch)}
-              onFinish={() => reading.updateSession(readingSession.id, { status: 'finished', page: 0 })}
-            />
-          )}
-        </ReadingLayout>
+        <TranslateProvider key={readingSession.id} glossary={test.glossary} onLookup={recordLookup}>
+          <ReadingLayout
+            title={test.title}
+            subtitle={finished ? 'Review' : `Module ${readingSession.module + 1} of ${test.modules.length}`}
+            onExit={goHome}
+          >
+            {finished ? (
+              <ReadingReview test={test} session={readingSession} onRetry={() => startReading(test)} onDone={goHome} />
+            ) : (
+              <ReadingPractice
+                key={readingSession.id}
+                test={test}
+                session={readingSession}
+                onChange={(patch) => reading.updateSession(readingSession.id, patch)}
+                onFinish={() => reading.updateSession(readingSession.id, { status: 'finished', page: 0 })}
+              />
+            )}
+          </ReadingLayout>
+        </TranslateProvider>
       )
     }
   }

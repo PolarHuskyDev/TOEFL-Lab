@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { thumbnailUrl } from '@/lib/youtube'
@@ -63,6 +64,7 @@ function SessionList({ title, sessions, onOpen, onDelete }) {
 }
 
 function SessionItem({ session, onOpen, onDelete }) {
+  const confirm = useConfirm()
   const { total, graded, correct } = getScore(session)
   const finished = session.status === 'finished'
 
@@ -94,8 +96,14 @@ function SessionItem({ session, onOpen, onDelete }) {
         variant="ghost"
         size="icon"
         aria-label="Delete"
-        onClick={() => {
-          if (window.confirm('Delete this practice?')) onDelete(session.id)
+        onClick={async () => {
+          const ok = await confirm({
+            title: 'Delete this practice?',
+            description: 'Your answers for this video will be removed.',
+            confirmText: 'Delete',
+            destructive: true,
+          })
+          if (ok) onDelete(session.id)
         }}
       >
         <Trash2 />

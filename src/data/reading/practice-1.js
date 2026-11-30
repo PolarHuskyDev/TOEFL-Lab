@@ -2,8 +2,11 @@
  * Reading Practice 1 — transcribed from a YouTube reading test.
  * See ./index.js for the data format.
  */
+import glossary from './practice-1.glossary.js'
+
 export default {
   id: 'practice-1',
+  glossary,
   title: 'Reading Practice 1',
   modules: [
     {

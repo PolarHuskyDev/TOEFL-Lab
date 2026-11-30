@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsRight, Flag } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { buildModule, isAnswered, pageQuestions } from './model'
 import { CompleteWords } from './CompleteWords'
 import { PassageView } from './PassageView'
 import { QuestionView } from './QuestionView'
+import { TranslationPanel } from './Translate'
 
 export function ReadingPractice({ test, session, onChange, onFinish }) {
   const moduleIndex = session.module
@@ -18,6 +20,7 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
   // Blank to focus after tapping it in the question strip.
   const [focus, setFocus] = useState(null)
   const mainRef = useRef(null)
+  const confirm = useConfirm()
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 })
@@ -39,16 +42,36 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
     return answers.filter((a) => !isAnswered(a)).length
   }
 
-  function nextModule() {
+  async function nextModule() {
     const missing = unansweredCount()
-    const warning = missing > 0 ? `\n\nYou have ${missing} unanswered question${missing === 1 ? '' : 's'}.` : ''
-    if (!window.confirm(`Go to Module ${moduleIndex + 2}? You won't be able to return to Module ${moduleIndex + 1}.${warning}`)) return
+    const ok = await confirm({
+      title: `Go to Module ${moduleIndex + 2}?`,
+      description: (
+        <>
+          You won't be able to return to Module {moduleIndex + 1}.
+          {missing > 0 && (
+            <span className="mt-2 block font-medium text-destructive">
+              You have {missing} unanswered question{missing === 1 ? '' : 's'}.
+            </span>
+          )}
+        </>
+      ),
+      confirmText: 'Continue',
+    })
+    if (!ok) return
     onChange((s) => ({ module: s.module + 1, page: 0 }))
   }
 
-  function finish() {
+  async function finish() {
     const missing = unansweredCount()
-    if (missing > 0 && !window.confirm(`You have ${missing} unanswered question${missing === 1 ? '' : 's'}. Finish anyway?`)) return
+    if (missing > 0) {
+      const ok = await confirm({
+        title: 'Finish anyway?',
+        description: `You have ${missing} unanswered question${missing === 1 ? '' : 's'}.`,
+        confirmText: 'Finish',
+      })
+      if (!ok) return
+    }
     onFinish()
   }
 
@@ -104,6 +127,8 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
           </section>
         )}
       </main>
+
+      <TranslationPanel />
 
       <footer className="grid grid-cols-3 gap-2 border-t p-3">
         <Button variant="outline" size="lg" onClick={() => goToPage(session.page - 1)} disabled={session.page === 0}>

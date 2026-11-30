@@ -1,8 +1,12 @@
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { TranslateToggle } from './Translate'
 
-/** Shell for reading practice and review. Narrow on phones, wide enough for two columns on tablets/desktop. */
+/**
+ * Shell for reading practice and review. Narrow on phones, wide enough for two columns on tablets/desktop.
+ * Must be rendered inside a TranslateProvider.
+ */
 export function ReadingLayout({ title, subtitle, onExit, children }) {
   return (
     <div className="mx-auto flex h-(--app-height) max-w-md flex-col md:max-w-5xl">
@@ -14,6 +18,7 @@ export function ReadingLayout({ title, subtitle, onExit, children }) {
           <p className="truncate text-sm font-medium">{title}</p>
           {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
         </div>
+        <TranslateToggle />
         <ThemeToggle />
       </header>
       {children}

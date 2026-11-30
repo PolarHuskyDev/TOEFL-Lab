@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { isAnswered, isCorrect, parseBlanks } from './model'
+import { Translatable } from './Translate'
 
 /**
  * Paragraph with inline inputs for the missing letters.
@@ -19,7 +20,13 @@ export function CompleteWords({ text, start, answers, onAnswer, focus, review = 
   return (
     <p className="text-base leading-[2.6]">
       {parts.map((part, i) => {
-        if (part.type === 'text') return <span key={i}>{part.value}</span>
+        if (part.type === 'text') {
+          return (
+            <span key={i}>
+              <Translatable text={part.value} />
+            </span>
+          )
+        }
         const index = start + part.index
         const value = answers[index] ?? ''
         const question = { type: 'blank', stem: part.stem, answer: part.answer }

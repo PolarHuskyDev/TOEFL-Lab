@@ -26,6 +26,7 @@ function newId() {
  *   module: number,            // current module; earlier modules are locked
  *   page: number,              // current page inside the module
  *   answers: (string | null)[][], // [module][question]: letters typed or 'A'-'D'
+ *   lookups: { word, module, page, at }[], // words translated while practicing (word = glossary key)
  *   createdAt, updatedAt
  * }
  */
@@ -49,6 +50,7 @@ export function useReadingSessions() {
       module: 0,
       page: 0,
       answers: emptyAnswers(test),
+      lookups: [],
       createdAt: now,
       updatedAt: now,
     }

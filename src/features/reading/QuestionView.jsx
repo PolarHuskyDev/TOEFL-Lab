@@ -1,15 +1,21 @@
 import { Check, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { OPTIONS } from './model'
+import { Translatable } from './Translate'
+import { useTranslate } from './translate-context'
 
 /**
  * Multiple-choice question. Tapping the selected option again clears it.
  * In review mode, the correct option is green and a wrong pick is red.
+ * While translate mode is on, tapping an option translates its words instead of selecting it.
  */
 export function QuestionView({ question, value, onSelect, review = false }) {
+  const { enabled: translating } = useTranslate()
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-base font-semibold leading-snug">{question.prompt}</p>
+      <p className="text-base font-semibold leading-snug">
+        <Translatable text={question.prompt} />
+      </p>
       <div className="flex flex-col gap-2" role={review ? undefined : 'radiogroup'}>
         {question.options.map((text, i) => {
           const option = OPTIONS[i]
@@ -21,8 +27,11 @@ export function QuestionView({ question, value, onSelect, review = false }) {
               type="button"
               role={review ? undefined : 'radio'}
               aria-checked={review ? undefined : selected}
-              disabled={review}
-              onClick={() => onSelect?.(selected ? null : option)}
+              // Review options stay clickable in translate mode so their words can be translated.
+              disabled={review && !translating}
+              onClick={() => {
+                if (!translating) onSelect?.(selected ? null : option)
+              }}
               className={cn(
                 'flex items-start gap-3 rounded-lg border p-3 text-left text-base transition-colors',
                 !review && (selected ? 'border-primary bg-primary/10' : 'hover:bg-muted'),
@@ -38,7 +47,9 @@ export function QuestionView({ question, value, onSelect, review = false }) {
               >
                 {option}
               </span>
-              <span className="flex-1">{text}</span>
+              <span className="flex-1">
+                <Translatable text={text} />
+              </span>
               {review && isKey && <Check className="size-5 shrink-0 text-green-600" />}
               {review && selected && !isKey && <X className="size-5 shrink-0 text-destructive" />}
             </button>
