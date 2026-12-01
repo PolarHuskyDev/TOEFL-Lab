@@ -99,6 +99,34 @@ export function getScore(test, session) {
   )
 }
 
+/**
+ * TOEFL iBT 1–6 band (since Jan 2026) and its CEFR level, by the lowest old 0–30 Reading score
+ * that reaches it (ETS concordance table, ets.org/toefl/institutions/ibt/score-scale-update.html).
+ */
+const BANDS = [
+  { band: 6, cefr: 'C2', min: 29 },
+  { band: 5.5, cefr: 'C1', min: 27 },
+  { band: 5, cefr: 'C1', min: 24 },
+  { band: 4.5, cefr: 'B2', min: 22 },
+  { band: 4, cefr: 'B2', min: 18 },
+  { band: 3.5, cefr: 'B1', min: 12 },
+  { band: 3, cefr: 'B1', min: 6 },
+  { band: 2.5, cefr: 'A2', min: 4 },
+  { band: 2, cefr: 'A2', min: 3 },
+  { band: 1.5, cefr: 'A1', min: 2 },
+  { band: 1, cefr: 'A1', min: 0 },
+]
+
+/**
+ * Estimated Reading band and CEFR level for a score: the percent correct is scaled to the old
+ * 0–30 Reading score and looked up in the ETS table. Only an estimate: the real test is adaptive
+ * and weights questions by difficulty.
+ */
+export function getBand({ correct, total }) {
+  const raw = total > 0 ? Math.round((correct / total) * 30) : 0
+  return BANDS.find((b) => raw >= b.min)
+}
+
 export function emptyAnswers(test) {
   return test.modules.map((m) => buildModule(m).questions.map(() => null))
 }

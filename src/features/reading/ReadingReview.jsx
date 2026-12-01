@@ -1,7 +1,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { OPTIONS, buildModule, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
+import { OPTIONS, buildModule, getBand, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
 import { CompleteWords } from './CompleteWords'
 import { PassageView } from './PassageView'
 import { QuestionView } from './QuestionView'
@@ -11,6 +11,7 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
   const { total, correct } = getScore(test, session)
   const percent = total > 0 ? Math.round((correct / total) * 100) : 0
   const lookedUp = getLookedUpWords(session)
+  const band = getBand({ correct, total })
 
   return (
     <>
@@ -24,13 +25,25 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
             <p className="text-sm text-muted-foreground">{percent}%</p>
           </div>
           <div className="rounded-lg border p-4 text-center">
+            <p className="text-sm text-muted-foreground">Band · CEFR</p>
+            <p className="text-4xl font-semibold tabular-nums">
+              {band.band.toFixed(1)} <span className="text-primary">{band.cefr}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">TOEFL estimate</p>
+          </div>
+          <div className="col-span-2 flex items-baseline justify-between rounded-lg border px-4 py-3">
             <p className="text-sm text-muted-foreground">Words looked up</p>
-            <p className="text-4xl font-semibold tabular-nums">{lookedUp.length}</p>
             <p className="text-sm text-muted-foreground">
+              <span className="text-2xl font-semibold tabular-nums text-foreground">{lookedUp.length}</span>
+              {' · '}
               {session.lookups?.length ?? 0} lookup{session.lookups?.length === 1 ? '' : 's'}
             </p>
           </div>
         </div>
+        <p className="-mt-4 text-xs text-muted-foreground">
+          Band and CEFR are estimated from your percentage with the ETS 1–6 scale. The real test is adaptive and
+          weights questions by difficulty, so your official score may differ.
+        </p>
 
         {lookedUp.length > 0 && <LookedUpWords words={lookedUp} glossary={test.glossary} />}
 

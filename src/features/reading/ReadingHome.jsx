@@ -2,7 +2,7 @@ import { BookOpen, Trash2 } from 'lucide-react'
 import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { READING_TESTS, getReadingTest } from '@/data/reading'
-import { buildModule, getScore } from './model'
+import { buildModule, getBand, getScore } from './model'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -48,8 +48,9 @@ function TestItem({ test, sessions, onStart, onOpen }) {
   let status = `${test.modules.length} modules · ${questionCount} questions`
   if (inProgress) status = `In progress · Module ${inProgress.module + 1}`
   else if (lastFinished) {
-    const { correct, total } = getScore(test, lastFinished)
-    status += ` · Last: ${correct}/${total}`
+    const score = getScore(test, lastFinished)
+    const { band, cefr } = getBand(score)
+    status += ` · Last: ${score.correct}/${score.total} · ${band.toFixed(1)} ${cefr}`
   }
 
   return (
@@ -78,6 +79,7 @@ function HistoryItem({ session, onOpen, onDelete }) {
   const confirm = useConfirm()
   const test = getReadingTest(session.testId)
   const { correct, total } = getScore(test, session)
+  const { band, cefr } = getBand({ correct, total })
 
   return (
     <li className="flex items-center gap-3 rounded-lg border p-2 pl-3">
@@ -85,7 +87,7 @@ function HistoryItem({ session, onOpen, onDelete }) {
         <p className="truncate text-sm font-medium">{test.title}</p>
         <p className="text-xs text-muted-foreground">{dateFormat.format(session.updatedAt)}</p>
         <p className="text-xs">
-          {correct}/{total} correct · {Math.round((correct / total) * 100)}%
+          {correct}/{total} correct · {Math.round((correct / total) * 100)}% · Band {band.toFixed(1)} · {cefr}
         </p>
       </button>
       <Button
