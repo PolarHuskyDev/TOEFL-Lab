@@ -9,6 +9,38 @@ import { useTranslate } from './translate-context'
  * In review mode, the correct option is green and a wrong pick is red.
  * While translate mode is on, tapping an option translates its words instead of selecting it.
  */
+/**
+ * Text quoted by the question itself (sentence to insert, highlighted sentence).
+ * `**text**` is shown bold; `[A]`–`[D]` insertion points are shown as badges.
+ */
+function Excerpt({ paragraphs }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3 text-base leading-relaxed">
+      {paragraphs.map((p, i) => (
+        <p key={i}>
+          {p.split(/(\*\*.+?\*\*|\[[A-D]\])/).map((part, j) => {
+            if (/^\[[A-D]\]$/.test(part)) {
+              return (
+                <span key={j} className="mx-0.5 rounded bg-primary px-1 text-xs font-bold text-primary-foreground">
+                  {part.slice(1, -1)}
+                </span>
+              )
+            }
+            if (part.startsWith('**')) {
+              return (
+                <strong key={j} className="font-semibold">
+                  <Translatable text={part.slice(2, -2)} />
+                </strong>
+              )
+            }
+            return part && <Translatable key={j} text={part} />
+          })}
+        </p>
+      ))}
+    </div>
+  )
+}
+
 export function QuestionView({ question, value, onSelect, review = false }) {
   const { enabled: translating } = useTranslate()
   return (
@@ -16,6 +48,7 @@ export function QuestionView({ question, value, onSelect, review = false }) {
       <p className="text-base font-semibold leading-snug">
         <Translatable text={question.prompt} />
       </p>
+      {question.excerpt && <Excerpt paragraphs={question.excerpt} />}
       <div className="flex flex-col gap-2" role={review ? undefined : 'radiogroup'}>
         {question.options.map((text, i) => {
           const option = OPTIONS[i]

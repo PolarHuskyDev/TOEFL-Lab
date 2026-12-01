@@ -16,7 +16,9 @@
  *     kind: 'notice' | 'announcement' | 'post' | 'email' | 'poster' | 'ad' | 'messages' | 'academic'
  *     body is a list of paragraphs; messages is used instead of body for chats.
  *     fields: { label, value }[] — labeled lines shown before the body ("From:", "Date:", ...).
- *     questions: { prompt, options: [A, B, C, D], answer: 'A' | 'B' | 'C' | 'D' }[]
+ *     questions: { prompt, excerpt?: string[], options: [A, B, C, D], answer: 'A' | 'B' | 'C' | 'D' }[]
+ *     excerpt: paragraphs shown with the question (sentence-insertion or highlighted-sentence
+ *     questions). `**text**` is bold; `[A]`–`[D]` mark insertion points.
  *
  * Glossary: translations shown in translate mode. Keys are words as normalized by normalizeWord
  * (src/lib/words.js): lowercase, straight apostrophe, no possessive 's ("planet’s" → "planet").
@@ -29,8 +31,16 @@
  */
 import practice1 from './practice-1'
 import practice2 from './practice-2'
+import practice3 from './practice-3'
+import practice4 from './practice-4'
+import practice5 from './practice-5'
+import practice6 from './practice-6'
+import practice7 from './practice-7'
+import practice8 from './practice-8'
+import practice9 from './practice-9'
+import practice10 from './practice-10'
 
-export const READING_TESTS = [practice1, practice2]
+export const READING_TESTS = [practice1, practice2, practice3, practice4, practice5, practice6, practice7, practice8, practice9, practice10]
 
 export function getReadingTest(id) {
   return READING_TESTS.find((t) => t.id === id) ?? null

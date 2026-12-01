@@ -39,7 +39,11 @@ export function translatableTexts(test) {
       for (const f of item.fields ?? []) texts.push(f.label, f.value)
       texts.push(...(item.body ?? []))
       for (const m of item.messages ?? []) texts.push(m.text)
-      for (const q of item.questions) texts.push(q.prompt, ...q.options)
+      for (const q of item.questions) {
+        texts.push(q.prompt, ...q.options)
+        // Excerpts: drop bold markers and [A]–[D] insertion points.
+        for (const p of q.excerpt ?? []) texts.push(p.replace(/\*\*|\[[A-D]\]/g, ''))
+      }
     }
   }
   return texts
