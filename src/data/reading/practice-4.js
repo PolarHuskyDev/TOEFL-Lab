@@ -46,6 +46,7 @@ export default {
               prompt: 'What should students bring to the orientation?',
               options: ['Student ID cards', 'Academic transcripts', 'A photo identification', 'Admission letters'],
               answer: 'C',
+              evidence: [1],
             },
           ],
         },
@@ -78,6 +79,7 @@ export default {
                 'It guarantees fluency within a week',
               ],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt: 'What feature of SkyReach is emphasized as a way to support ongoing learning?',
@@ -88,6 +90,7 @@ export default {
                 'Group discussion forums',
               ],
               answer: 'A',
+              evidence: [0],
             },
           ],
         },
@@ -117,6 +120,7 @@ export default {
               prompt: 'The word "denudation" in the passage is closest in meaning to',
               options: ['stripping.', 'planting.', 'fertilization.', 'cultivation.'],
               answer: 'A',
+              evidence: [1],
             },
             {
               prompt: 'According to the passage, how did the reintroduction of wolves affect elk behavior?',
@@ -127,6 +131,7 @@ export default {
                 'It had no significant impact on elk behavior.',
               ],
               answer: 'C',
+              evidence: [2],
             },
             {
               prompt: 'The author refers to the "ecology of fear" in order to',
@@ -137,6 +142,7 @@ export default {
                 'explain a mechanism by which wolves indirectly affect vegetation.',
               ],
               answer: 'D',
+              evidence: [2],
             },
             {
               prompt: 'Based on the passage, what can be inferred about the role of beavers in this trophic cascade?',
@@ -147,6 +153,7 @@ export default {
                 'They are considered the keystone species in Yellowstone.',
               ],
               answer: 'C',
+              evidence: [1, 2],
             },
           ],
         },
@@ -245,6 +252,7 @@ export default {
               prompt: 'The word “criticisms” in paragraph 3 is closest in meaning to:',
               options: ['praise', 'complaints', 'instructions', 'rules'],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt:
@@ -256,6 +264,7 @@ export default {
                 'Bentham believed only humans deserved moral consideration, while Mill included animals.',
               ],
               answer: 'A',
+              evidence: [1],
             },
             {
               prompt: 'Why does the author mention the "sacrificing of an innocent individual"?',
@@ -266,6 +275,7 @@ export default {
                 'To show that this scenario never happens in real life.',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'What can be inferred about utilitarianism from the text?',
@@ -276,6 +286,7 @@ export default {
                 'It is too concerned with individual rights and freedoms.',
               ],
               answer: 'C',
+              evidence: [2],
             },
           ],
         },

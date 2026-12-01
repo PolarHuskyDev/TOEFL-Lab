@@ -1,9 +1,16 @@
 import { cn } from '@/lib/utils'
 import { Translatable } from './Translate'
 
-/** Renders the reading text of a passage item according to its kind. */
-export function PassageView({ item }) {
-  if (item.kind === 'messages') return <Messages messages={item.messages} />
+/** Marks a paragraph (or message) that holds the answer, in review. */
+const HIGHLIGHT = '-mx-1.5 px-1.5 py-1 rounded-md bg-yellow-400/25 ring-2 ring-yellow-500/60 ring-offset-2 ring-offset-background'
+
+/**
+ * Renders the reading text of a passage item according to its kind.
+ * `highlight`: indexes of body paragraphs (or messages) to highlight, e.g. where an answer is found.
+ */
+export function PassageView({ item, highlight = [] }) {
+  const marked = (i) => highlight.includes(i) && HIGHLIGHT
+  if (item.kind === 'messages') return <Messages messages={item.messages} marked={marked} />
 
   if (item.kind === 'academic') {
     return (
@@ -14,7 +21,7 @@ export function PassageView({ item }) {
           </h3>
         )}
         {item.body.map((p, i) => (
-          <p key={i} className="indent-6 text-base leading-relaxed">
+          <p key={i} className={cn('indent-6 text-base leading-relaxed', marked(i))}>
             <Translatable text={p} />
           </p>
         ))}
@@ -48,7 +55,7 @@ export function PassageView({ item }) {
         </dl>
       )}
       {item.body.map((p, i) => (
-        <p key={i} className="text-base leading-relaxed">
+        <p key={i} className={cn('text-base leading-relaxed', marked(i))}>
           <Translatable text={p} />
         </p>
       ))}
@@ -56,7 +63,7 @@ export function PassageView({ item }) {
   )
 }
 
-function Messages({ messages }) {
+function Messages({ messages, marked }) {
   const first = messages[0]?.from
   return (
     <ul className="flex flex-col gap-3">
@@ -65,7 +72,7 @@ function Messages({ messages }) {
         return (
           <li key={i} className={cn('flex items-end gap-2', mine && 'flex-row-reverse')}>
             <Avatar name={m.from} />
-            <div className={cn('max-w-[80%] rounded-2xl px-3 py-2', mine ? 'bg-sky-500/15' : 'bg-muted')}>
+            <div className={cn('max-w-[80%] rounded-2xl px-3 py-2', mine ? 'bg-sky-500/15' : 'bg-muted', marked(i))}>
               <p className="text-xs font-semibold text-muted-foreground">{m.from}</p>
               <p className="text-base">
                 <Translatable text={m.text} />

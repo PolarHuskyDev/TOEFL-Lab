@@ -111,6 +111,7 @@ export default {
               prompt: 'The word “homogenization” in the passage is closest in meaning to',
               options: ['diversification', 'standardization', 'isolation', 'preservation'],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What can be inferred from the passage about societies with less cultural influence?',
@@ -121,6 +122,7 @@ export default {
                 'They tend to adopt fewer technological innovations.',
               ],
               answer: 'A',
+              evidence: [1],
             },
             {
               prompt: 'According to the passage, all of the following are true EXCEPT',
@@ -142,6 +144,7 @@ export default {
                 'To explain why cultural traditions disappear.',
               ],
               answer: 'A',
+              evidence: [0],
             },
           ],
         },
@@ -249,11 +252,13 @@ export default {
               prompt: 'The word "continuity" in the passage is closest in meaning to',
               options: ['conflict', 'stability', 'uncertainty', 'separation'],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'According to the passage, all of the following influence collective memory EXCEPT',
               options: ['education', 'public commemorations', 'media organizations', 'genetic inheritance'],
               answer: 'D',
+              evidence: [0, 1],
             },
             {
               prompt: 'What is the relationship between paragraphs 2 and 3?',
@@ -264,6 +269,7 @@ export default {
                 'Paragraph 3 acknowledges the limitations described in paragraph 2 and discusses the functions of the same concept.',
               ],
               answer: 'D',
+              evidence: [1, 2],
             },
             {
               prompt: 'Which of the following best expresses the essential information in the following sentence?',
@@ -277,6 +283,7 @@ export default {
                 'Collective memory is based entirely on personal experiences rather than shared events.',
               ],
               answer: 'B',
+              evidence: [2],
             },
           ],
         },

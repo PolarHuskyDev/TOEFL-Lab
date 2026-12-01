@@ -51,6 +51,7 @@ export default {
                 'The company will charge an additional maintenance fee',
               ],
               answer: 'C',
+              evidence: [2],
             },
           ],
         },
@@ -119,6 +120,7 @@ export default {
               prompt: 'The word "optimal" in the passage is closest in meaning to',
               options: ['optional', 'first', 'best', 'easiest'],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt: 'According to the passage, what is necessary for a flow state to occur?',
@@ -129,6 +131,7 @@ export default {
                 'A distracting environment to provide stimulation',
               ],
               answer: 'A',
+              evidence: [0],
             },
             {
               prompt: 'The author mentions "an age of constant digital interruption" primarily to',
@@ -139,6 +142,7 @@ export default {
                 'suggest that people in the past had easier lives',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'What is the relationship between the second and third paragraphs?',
@@ -149,6 +153,7 @@ export default {
                 'The third paragraph provides a chronological account explaining how the examples in the second paragraph developed',
               ],
               answer: 'A',
+              evidence: [1, 2],
             },
           ],
         },
@@ -246,6 +251,7 @@ export default {
               prompt: 'The word "arbiter" in the passage is closest in meaning to',
               options: ['follower', 'student', 'judge', 'opponent'],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt:
@@ -256,6 +262,7 @@ export default {
               ],
               options: ['Location A', 'Location B', 'Location C', 'Location D'],
               answer: 'D',
+              evidence: [1],
             },
             {
               prompt:
@@ -270,6 +277,7 @@ export default {
                 'Freud suggested that the superego becomes tyrannical only when it fails to control the id’s instinctual drives',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'The author describes the superego as a "tyrannical force" in order to emphasize its',
@@ -280,6 +288,7 @@ export default {
                 'potential for being irrational and oppressive',
               ],
               answer: 'D',
+              evidence: [2],
             },
             {
               prompt: 'What can be inferred about the formation of the superego from the passage?',
@@ -290,6 +299,7 @@ export default {
                 'It is fully formed at birth and does not develop over time',
               ],
               answer: 'B',
+              evidence: [2],
             },
           ],
         },

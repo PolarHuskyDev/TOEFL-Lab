@@ -16,7 +16,9 @@
  *     kind: 'notice' | 'announcement' | 'post' | 'email' | 'poster' | 'ad' | 'messages' | 'academic'
  *     body is a list of paragraphs; messages is used instead of body for chats.
  *     fields: { label, value }[] — labeled lines shown before the body ("From:", "Date:", ...).
- *     questions: { prompt, excerpt?: string[], options: [A, B, C, D], answer: 'A' | 'B' | 'C' | 'D' }[]
+ *     questions: { prompt, excerpt?: string[], options: [A, B, C, D], answer: 'A' | 'B' | 'C' | 'D', evidence?: number[] }[]
+ *     evidence: indexes of the body paragraphs (or messages) where the answer is found; highlighted
+ *     in review. Left out for whole-passage questions (main idea, EXCEPT…) and one-paragraph texts.
  *     excerpt: paragraphs shown with the question (sentence-insertion or highlighted-sentence
  *     questions). `**text**` is bold; `[A]`–`[D]` mark insertion points.
  *

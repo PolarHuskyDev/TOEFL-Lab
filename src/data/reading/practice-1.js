@@ -46,6 +46,7 @@ export default {
                 'They can return online orders at store locations',
               ],
               answer: 'D',
+              evidence: [1],
             },
           ],
         },
@@ -106,6 +107,7 @@ export default {
               prompt: 'The word "posits" in the passage is closest in meaning to',
               options: ['disproves.', 'questions.', 'proposes.', 'complicates.'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'According to the passage, how might cryptochromes allow an animal to perceive magnetic fields?',
@@ -116,6 +118,7 @@ export default {
                 'By storing iron oxide particles in retinal cells.',
               ],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt:
@@ -127,6 +130,7 @@ export default {
                 'Magnetoreception is a simple, well-understood process.',
               ],
               answer: 'B',
+              evidence: [3],
             },
             {
               prompt: 'The author mentions "biophysics and quantum biology" primarily to',
@@ -137,6 +141,7 @@ export default {
                 'list the only two fields capable of solving the mystery.',
               ],
               answer: 'B',
+              evidence: [3],
             },
           ],
         },
@@ -200,6 +205,7 @@ export default {
                 'Change the meeting place',
               ],
               answer: 'A',
+              evidence: [2],
             },
             {
               prompt: 'Why is Nora going to arrive later than planned?',
@@ -210,6 +216,7 @@ export default {
                 'She had to take a different route to the café',
               ],
               answer: 'C',
+              evidence: [1],
             },
           ],
         },
@@ -243,6 +250,7 @@ export default {
                 'carefully calculating future returns.',
               ],
               answer: 'B',
+              evidence: [0],
             },
             {
               prompt: 'According to the passage, a rational economic decision is one that',
@@ -253,6 +261,7 @@ export default {
                 'focuses on future outcomes, ignoring irrecoverable costs.',
               ],
               answer: 'D',
+              evidence: [1],
             },
             {
               prompt: 'Why does the author mention public policy?',
@@ -263,6 +272,7 @@ export default {
                 'To suggest that governments are better at avoiding the fallacy than businesses.',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'It can be inferred from the passage that overcoming the sunk cost fallacy involves',
@@ -273,6 +283,7 @@ export default {
                 'avoiding any project that requires significant initial investment.',
               ],
               answer: 'C',
+              evidence: [2],
             },
           ],
         },

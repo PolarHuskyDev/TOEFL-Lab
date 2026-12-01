@@ -102,6 +102,7 @@ export default {
               prompt: 'The word “dismiss” in the passage is closest in meaning to',
               options: ['accept', 'consider', 'reject', 'analyze'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'What can be inferred about the availability heuristic?',
@@ -112,6 +113,7 @@ export default {
                 'It is only relevant in science',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'What is the relationship between the second and third paragraphs?',
@@ -122,6 +124,7 @@ export default {
                 'They discuss unrelated topics',
               ],
               answer: 'A',
+              evidence: [1, 2],
             },
             {
               prompt: 'Why does the author mention plane crashes in the third paragraph?',
@@ -132,6 +135,7 @@ export default {
                 'To provide an example of how media coverage influences risk perception',
               ],
               answer: 'D',
+              evidence: [2],
             },
           ],
         },
@@ -235,6 +239,7 @@ export default {
               prompt: 'The word “adequate” in the passage is closest in meaning to',
               options: ['insufficient', 'excessive', 'enough', 'unusual'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'What can be inferred about sleep deprivation?',
@@ -245,6 +250,7 @@ export default {
                 'It makes it difficult to sleep later',
               ],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What is the relationship between the third and fourth paragraphs?',
@@ -255,6 +261,7 @@ export default {
                 'The paragraphs are unrelated',
               ],
               answer: 'A',
+              evidence: [2, 3],
             },
             {
               prompt: 'Which of the following is NOT mentioned in the passage as a role or effect of sleep?',

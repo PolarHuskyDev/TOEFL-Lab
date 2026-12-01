@@ -66,6 +66,7 @@ export default {
                 'Technical equipment needs repair',
               ],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What does the professor suggest about the meeting?',
@@ -76,6 +77,7 @@ export default {
                 'It will shorten the class',
               ],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What are students expected to do?',
@@ -86,6 +88,7 @@ export default {
                 'Prepare additional assignments',
               ],
               answer: 'A',
+              evidence: [1],
             },
           ],
         },
@@ -109,6 +112,7 @@ export default {
                 'Expanded public transportation',
               ],
               answer: 'D',
+              evidence: [1],
             },
             {
               prompt: 'It can be inferred that green roofs are effective because they',
@@ -119,6 +123,7 @@ export default {
                 'reduce urban population density',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'What is the relationship between paragraphs 1 and 2?',
@@ -129,11 +134,13 @@ export default {
                 'Paragraph 2 presents an unrelated environmental issue',
               ],
               answer: 'C',
+              evidence: [0, 1],
             },
             {
               prompt: 'In the passage, the word “mitigate” is closest in meaning to',
               options: ['measure', 'worsen', 'reduce', 'predict'],
               answer: 'C',
+              evidence: [2],
             },
             {
               prompt: 'Which sentence best expresses the essential information in the following sentence?',
@@ -147,6 +154,7 @@ export default {
                 'Energy consumption reduces temperature differences, which has a positive influence on cities.',
               ],
               answer: 'B',
+              evidence: [1],
             },
           ],
         },
@@ -207,6 +215,7 @@ export default {
                 'The center will temporarily suspend operations',
               ],
               answer: 'B',
+              evidence: [0],
             },
             {
               prompt: 'What rationale is provided for the decision?',
@@ -217,6 +226,7 @@ export default {
                 'Late-evening attendance was too low to justify costs',
               ],
               answer: 'D',
+              evidence: [1],
             },
             {
               prompt: 'What tone does the announcement adopt?',
@@ -255,6 +265,7 @@ export default {
               prompt: 'The word “subsistence” in the second paragraph is closest in meaning to',
               options: ['migration', 'basic survival', 'trade expansion', 'political influence'],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What is the author’s primary purpose in the third paragraph?',
@@ -265,6 +276,7 @@ export default {
                 'To describe regional differences in farming practices',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt: 'What is the relationship between paragraphs 1 and 2?',
@@ -275,6 +287,7 @@ export default {
                 'Paragraph 2 presents a contrasting example from a separate civilization',
               ],
               answer: 'C',
+              evidence: [0, 1],
             },
             {
               prompt:
@@ -285,6 +298,7 @@ export default {
               ],
               options: ['Location A', 'Location B', 'Location C', 'Location D'],
               answer: 'B',
+              evidence: [0],
             },
           ],
         },

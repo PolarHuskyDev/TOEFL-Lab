@@ -113,6 +113,7 @@ export default {
               prompt: 'The word "nuanced" in the passage is closest in meaning to',
               options: ['straightforward.', 'positive.', 'subtle and complex.', 'negligible and forgotten.'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'According to the passage, one of the environmental costs of the Green Revolution was',
@@ -123,6 +124,7 @@ export default {
                 'a decrease in the use of synthetic chemicals.',
               ],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'The author mentions "socioeconomic disparities" in order to',
@@ -133,6 +135,7 @@ export default {
                 'show that the revolution benefited only the poorest farmers.',
               ],
               answer: 'A',
+              evidence: [2],
             },
             {
               prompt: 'Why does the author refer to the Green Revolution as a "cautionary tale"?',
@@ -143,6 +146,7 @@ export default {
                 'It suggests that sustainable agriculture is not a worthwhile goal.',
               ],
               answer: 'B',
+              evidence: [3],
             },
           ],
         },
@@ -221,6 +225,7 @@ export default {
                 'Arrive earlier than the scheduled time',
               ],
               answer: 'C',
+              evidence: [2],
             },
             {
               prompt: 'Which of the following is explicitly required on the day of the interview?',
@@ -231,6 +236,7 @@ export default {
                 'Proof of payment for the application fee',
               ],
               answer: 'B',
+              evidence: [1],
             },
           ],
         },
@@ -259,6 +265,7 @@ export default {
               prompt: 'The word "immutable" in the passage is closest in meaning to',
               options: ['changeable.', 'intelligent.', 'unchangeable.', 'complex.'],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt: 'According to the passage, what is "cortical remapping"?',
@@ -269,6 +276,7 @@ export default {
                 'The creation of new neurons in the hippocampus.',
               ],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'The author mentions "playing a musical instrument" to provide an example of an activity that',
@@ -279,6 +287,7 @@ export default {
                 'is the best way to recover from a stroke.',
               ],
               answer: 'A',
+              evidence: [2],
             },
             {
               prompt: 'What is a key implication of neuroplasticity mentioned in the passage?',
@@ -289,6 +298,7 @@ export default {
                 'Learning is solely a chemical process with no physical correlates.',
               ],
               answer: 'C',
+              evidence: [2],
             },
           ],
         },

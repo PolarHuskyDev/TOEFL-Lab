@@ -1,7 +1,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { OPTIONS, buildModule, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect } from './model'
+import { OPTIONS, buildModule, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
 import { CompleteWords } from './CompleteWords'
 import { PassageView } from './PassageView'
 import { QuestionView } from './QuestionView'
@@ -88,9 +88,12 @@ function ModuleReview({ test, session, moduleIndex }) {
       {pages.map((page, p) =>
         page.type === 'complete-words' ? (
           <div key={p} className="rounded-lg border p-3">
-            <p className="pb-1 text-sm text-muted-foreground">
-              Questions {page.start + 1}–{page.start + page.count} · Complete the words
-            </p>
+            <div className="flex items-baseline justify-between gap-2 pb-1 text-sm text-muted-foreground">
+              <span>
+                Questions {page.start + 1}–{page.start + page.count} · Complete the words
+              </span>
+              <PageScore page={page} questions={questions} answers={answers} />
+            </div>
             <CompleteWords text={page.item.text} start={page.start} answers={answers} review />
           </div>
         ) : (
@@ -98,6 +101,17 @@ function ModuleReview({ test, session, moduleIndex }) {
         ),
       )}
     </section>
+  )
+}
+
+/** Score of a single page, e.g. a complete-words section: "8/10". */
+function PageScore({ page, questions, answers }) {
+  const indexes = pageQuestions(page)
+  const correct = indexes.filter((i) => isCorrect(questions[i], answers[i])).length
+  return (
+    <span className="shrink-0 font-semibold tabular-nums text-foreground">
+      {correct}/{indexes.length}
+    </span>
   )
 }
 
@@ -124,9 +138,12 @@ function ChoiceReview({ page, question, value }) {
       </summary>
       <div className="flex flex-col gap-3 p-3">
         <details className="rounded-md border">
-          <summary className="cursor-pointer p-2 text-sm text-muted-foreground">{page.item.heading} · show text</summary>
+          <summary className="cursor-pointer p-2 text-sm text-muted-foreground">
+            {page.item.heading} · show text
+            {page.question.evidence?.length > 0 && ' · answer highlighted'}
+          </summary>
           <div className="p-3 pt-0">
-            <PassageView item={page.item} />
+            <PassageView item={page.item} highlight={page.question.evidence} />
           </div>
         </details>
         <QuestionView question={page.question} value={OPTIONS.includes(value) ? value : null} review />

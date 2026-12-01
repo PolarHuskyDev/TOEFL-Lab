@@ -39,11 +39,13 @@ export default {
                 'They are served with a drink included.',
               ],
               answer: 'D',
+              evidence: [3],
             },
             {
               prompt: 'How much would a Shrimp Taco meal with a side salad and a coffee cost?',
               options: ['$14', '$16', '$17', '$19'],
               answer: 'C',
+              evidence: [2, 3, 4],
             },
           ],
         },
@@ -68,11 +70,13 @@ export default {
                 'To comply with university attendance rules',
               ],
               answer: 'B',
+              evidence: [3],
             },
             {
               prompt: 'What will users receive before their passwords expire?',
               options: ['A security code', 'A call from IT support', 'A warning message', 'A list of old passwords'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'What may happen if users don’t reset their passwords on time?',
@@ -83,6 +87,7 @@ export default {
                 'They will need to create a new university email account',
               ],
               answer: 'B',
+              evidence: [2],
             },
           ],
         },
@@ -113,6 +118,7 @@ export default {
               prompt: 'The word "tenable" in the passage is closest in meaning to',
               options: ['defensible.', 'weak.', 'outdated.', 'radical.'],
               answer: 'A',
+              evidence: [2],
             },
             {
               prompt:
@@ -124,6 +130,7 @@ export default {
                 'It would limit their vocabulary for describing colors.',
               ],
               answer: 'C',
+              evidence: [3],
             },
             {
               prompt: 'The author discusses the example of words for blue primarily to',
@@ -134,6 +141,7 @@ export default {
                 'show that color perception is universal across cultures.',
               ],
               answer: 'B',
+              evidence: [3],
             },
             {
               prompt:
@@ -145,6 +153,7 @@ export default {
                 'Both versions are considered equally valid by contemporary researchers.',
               ],
               answer: 'C',
+              evidence: [1, 2, 4],
             },
           ],
         },
@@ -186,6 +195,7 @@ export default {
                 'The schedule for the weekend',
               ],
               answer: 'D',
+              evidence: [0],
             },
           ],
         },
@@ -218,6 +228,7 @@ export default {
                 'Students taking online meditation courses',
               ],
               answer: 'A',
+              evidence: [0],
             },
             {
               prompt: 'What can be inferred about the sessions?',
@@ -228,6 +239,7 @@ export default {
                 'They are designed to fit into people’s workday schedules',
               ],
               answer: 'D',
+              evidence: [0, 1],
             },
           ],
         },
@@ -257,6 +269,7 @@ export default {
               prompt: 'The word "heritable" in the passage is closest in meaning to',
               options: ['temporary.', 'observable.', 'transmissible.', 'harmful.'],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'According to the passage, what is the role of environmental factors in epigenetics?',
@@ -267,6 +280,7 @@ export default {
                 'They only affect the individual exposed, not their offspring.',
               ],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'The author mentions the "nutritional status of grandparents" to provide an example of',
@@ -277,6 +291,7 @@ export default {
                 'a flaw in epigenetic research methodology.',
               ],
               answer: 'C',
+              evidence: [2],
             },
             {
               prompt: 'It can be inferred from the passage that epigenetics challenges traditional views by suggesting that',
@@ -287,6 +302,7 @@ export default {
                 'Darwin’s theory of evolution is entirely incorrect.',
               ],
               answer: 'B',
+              evidence: [2, 3],
             },
           ],
         },

@@ -101,6 +101,7 @@ export default {
               prompt: 'The word “sophisticated” in the passage is closest in meaning to',
               options: ['simple', 'advanced', 'unclear', 'ineffective'],
               answer: 'B',
+              evidence: [1],
             },
             {
               prompt: 'What can be inferred about personalized algorithms?',
@@ -111,6 +112,7 @@ export default {
                 'They aim to keep users on platforms longer',
               ],
               answer: 'D',
+              evidence: [1],
             },
             {
               prompt: 'What is the relationship between the second and third paragraphs?',
@@ -121,6 +123,7 @@ export default {
                 'The paragraphs describe unrelated topics',
               ],
               answer: 'A',
+              evidence: [1, 2],
             },
             {
               prompt: 'What does “this model” in the third paragraph refer to?',
@@ -131,6 +134,7 @@ export default {
                 'The growth of education platforms',
               ],
               answer: 'B',
+              evidence: [2],
             },
           ],
         },
@@ -238,6 +242,7 @@ export default {
               prompt: 'The word “accelerated” in the passage is closest in meaning to',
               options: ['slowed down', 'stopped', 'sped up', 'ignored'],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt: 'What is the author’s purpose in the third paragraph?',
@@ -248,6 +253,7 @@ export default {
                 'To argue against technological progress',
               ],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt:
@@ -258,6 +264,7 @@ export default {
               ],
               options: ['Location A', 'Location B', 'Location C', 'Location D'],
               answer: 'C',
+              evidence: [0],
             },
             {
               prompt: 'Which of the following is NOT mentioned in the passage as a concern related to the growth of AI?',
@@ -268,6 +275,7 @@ export default {
                 'The high cost of developing AI systems',
               ],
               answer: 'D',
+              evidence: [2],
             },
           ],
         },

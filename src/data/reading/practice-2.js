@@ -86,6 +86,7 @@ export default {
                 'Complete the online registration form',
               ],
               answer: 'D',
+              evidence: [1],
             },
           ],
         },
@@ -116,6 +117,7 @@ export default {
               prompt: 'The word "exploit" in the passage is closest in meaning to',
               options: ['waste.', 'generate.', 'utilize.', 'misunderstand.'],
               answer: 'C',
+              evidence: [3],
             },
             {
               prompt: 'According to the passage, what do the lotus leaf and gecko’s foot have in common?',
@@ -126,6 +128,7 @@ export default {
                 'Their properties are primarily due to their chemical composition.',
               ],
               answer: 'B',
+              evidence: [1, 3],
             },
             {
               prompt: 'The author mentions "billions of years of evolution" primarily to',
@@ -136,6 +139,7 @@ export default {
                 'explain the complexity of van der Waals forces.',
               ],
               answer: 'B',
+              evidence: [4],
             },
             {
               prompt: 'Which of the following is NOT mentioned as an application of biomimicry?',
@@ -182,6 +186,7 @@ export default {
                 'Bonus nights for bookings over the weekend',
               ],
               answer: 'C',
+              evidence: [1],
             },
           ],
         },
@@ -247,11 +252,13 @@ export default {
                 'Strong metacognitive skills and weak practical skills',
               ],
               answer: 'B',
+              evidence: [0],
             },
             {
               prompt: 'The word "perverse" in the passage is closest in meaning to',
               options: ['straightforward.', 'irrational.', 'encouraging.', 'temporary.'],
               answer: 'B',
+              evidence: [2],
             },
             {
               prompt:
@@ -263,6 +270,7 @@ export default {
                 'To show that experts are generally overconfident.',
               ],
               answer: 'C',
+              evidence: [1],
             },
             {
               prompt: 'What does the passage suggest about mitigating the Dunning-Kruger effect?',
@@ -273,6 +281,7 @@ export default {
                 'It is best achieved by avoiding education and training altogether.',
               ],
               answer: 'C',
+              evidence: [3],
             },
           ],
         },
