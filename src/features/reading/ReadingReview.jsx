@@ -1,5 +1,6 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { BAND_NOTE } from '@/lib/toefl'
 import { cn } from '@/lib/utils'
 import { OPTIONS, buildModule, getBand, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
 import { CompleteWords } from './CompleteWords'
@@ -40,10 +41,7 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
             </p>
           </div>
         </div>
-        <p className="-mt-4 text-xs text-muted-foreground">
-          Band and CEFR are estimated from your percentage with the ETS 1–6 scale. The real test is adaptive and
-          weights questions by difficulty, so your official score may differ.
-        </p>
+        <p className="-mt-4 text-xs text-muted-foreground">{BAND_NOTE}</p>
 
         {lookedUp.length > 0 && <LookedUpWords words={lookedUp} glossary={test.glossary} />}
 

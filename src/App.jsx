@@ -28,7 +28,7 @@ function loadArea() {
 }
 
 function App() {
-  const { sessions, createSession, updateSession, deleteSession } = useSessions()
+  const { sessions, createSession, updateSession, deleteSession, setKey } = useSessions()
   const reading = useReadingSessions()
   const [view, setView] = useState({ name: 'home' })
   const [area, setArea] = useState(loadArea)
@@ -106,8 +106,9 @@ function App() {
           />
         ) : (
           <ListeningReview
+            key={session.id}
             session={session}
-            onChange={(patch) => updateSession(session.id, patch)}
+            onSetKey={(sectionIndex, index, option) => setKey(session.videoId, sectionIndex, index, option)}
             onDone={goHome}
             onResume={() => {
               updateSession(session.id, (s) => {

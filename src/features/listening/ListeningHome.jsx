@@ -3,7 +3,8 @@ import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { thumbnailUrl } from '@/lib/youtube'
-import { getScore } from './score'
+import { getBand } from '@/lib/toefl'
+import { getScore, isFullyGraded } from './score'
 import { PlaylistsPanel } from './PlaylistsPanel'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -69,7 +70,10 @@ function SessionItem({ session, onOpen, onDelete }) {
   const finished = session.status === 'finished'
 
   let summary = `${total} question${total === 1 ? '' : 's'}`
-  if (finished && graded > 0) summary = `${correct}/${total} correct`
+  if (finished && isFullyGraded(session)) {
+    const { band, cefr } = getBand('listening', { correct, total })
+    summary = `${correct}/${total} correct · ${Math.round((correct / total) * 100)}% · Band ${band.toFixed(1)} · ${cefr}`
+  } else if (finished && graded > 0) summary = `${correct}/${total} correct · ${graded} of ${total} graded`
   else if (finished) summary += ' · not graded'
   if (session.sections.length > 1) summary += ` · ${session.sections.length} sections`
 

@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input'
 import { usePlaylists } from '@/hooks/use-playlists'
 import { thumbnailUrl } from '@/lib/youtube'
 import { cn } from '@/lib/utils'
-import { getScore } from './score'
+import { getBand } from '@/lib/toefl'
+import { getScore, isFullyGraded } from './score'
 
 export function PlaylistsPanel({ sessions, onPickVideo }) {
   const confirm = useConfirm()
@@ -153,9 +154,11 @@ function VideoStatus({ session }) {
     return <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px]">In progress</span>
   }
   const { total, graded, correct } = getScore(session)
+  const band = isFullyGraded(session) && getBand('listening', { correct, total })
   return (
     <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] text-primary-foreground tabular-nums">
       {graded > 0 ? `${correct}/${total}` : 'Done'}
+      {band && ` · ${band.cefr}`}
     </span>
   )
 }

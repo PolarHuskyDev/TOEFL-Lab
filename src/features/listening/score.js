@@ -4,6 +4,16 @@ export function emptySection() {
   return { answers: [null], key: [] }
 }
 
+/** Questions of a section that still have no correct answer saved. */
+export function missingKeys(section) {
+  return section.answers.flatMap((_, i) => (section.key[i] ? [] : [i]))
+}
+
+/** True when every question of every section has a correct answer saved. */
+export function isFullyGraded(session) {
+  return session.sections.every((s) => missingKeys(s).length === 0)
+}
+
 export function getSectionScore(section) {
   const total = section.answers.length
   let graded = 0

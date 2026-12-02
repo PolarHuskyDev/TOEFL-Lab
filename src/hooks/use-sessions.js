@@ -1,14 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { emptySection } from '@/features/listening/score'
 
 const STORAGE_KEY = 'toefl-lab:listening:sessions'
+const KEYS_STORAGE_KEY = 'toefl-lab:listening:keys'
 
-function load() {
+function read(key) {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    return Array.isArray(value) ? value.map(migrate) : []
+    return JSON.parse(localStorage.getItem(key))
   } catch {
-    return []
+    return null
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // storage full or unavailable: keep working in memory
   }
 }
 
@@ -25,12 +33,45 @@ function migrate(session) {
   return migrated
 }
 
+/** Answer keys live per video (see `keys` below), not inside sessions. */
+function stripKeys(session) {
+  return { ...session, sections: session.sections.map(({ answers }) => ({ answers })) }
+}
+
+/**
+ * Keys used to be saved per session. The first time, they are merged into one key per video:
+ * newer sessions win, but only for the questions they had graded.
+ */
+function keysFromSessions(sessions) {
+  const keys = {}
+  const oldestFirst = [...sessions].sort((a, b) => a.updatedAt - b.updatedAt)
+  for (const s of oldestFirst) {
+    s.sections.forEach((section, si) => {
+      section.key?.forEach((option, i) => {
+        if (!option) return
+        keys[s.videoId] ??= []
+        keys[s.videoId][si] ??= []
+        keys[s.videoId][si][i] = option
+      })
+    })
+  }
+  return keys
+}
+
+function load() {
+  const value = read(STORAGE_KEY)
+  const sessions = Array.isArray(value) ? value.map(migrate) : []
+  const saved = read(KEYS_STORAGE_KEY)
+  const keys = saved && typeof saved === 'object' ? saved : keysFromSessions(sessions)
+  return { sessions: sessions.map(stripKeys), keys }
+}
+
 function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
 /**
- * Session shape:
+ * Session shape (as returned by the hook):
  * {
  *   id, videoId, start, url, title, playlistId,
  *   status: 'in-progress' | 'finished',
@@ -38,21 +79,30 @@ function newId() {
  *   current: number,            // index of the question inside the current section
  *   sections: {
  *     answers: ('A'|'B'|'C'|'D'|null)[],
- *     key: ('A'|'B'|'C'|'D'|null)[], // correct answers, filled in on review
+ *     key: ('A'|'B'|'C'|'D'|null)[], // correct answers: the video's saved key, shared by all its attempts
  *   }[],
  *   createdAt, updatedAt
  * }
+ *
+ * Keys are stored once per video ({ [videoId]: key[][] }, one key per section), so every attempt
+ * of the same video is graded automatically, and editing the key regrades all of them.
  */
 export function useSessions() {
-  const [sessions, setSessions] = useState(load)
+  const [initial] = useState(load)
+  const [stored, setStored] = useState(initial.sessions)
+  const [keys, setKeys] = useState(initial.keys)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions))
-    } catch {
-      // storage full or unavailable: keep working in memory
-    }
-  }, [sessions])
+  useEffect(() => write(STORAGE_KEY, stored), [stored])
+  useEffect(() => write(KEYS_STORAGE_KEY, keys), [keys])
+
+  const sessions = useMemo(
+    () =>
+      stored.map((s) => ({
+        ...s,
+        sections: s.sections.map((section, i) => ({ ...section, key: keys[s.videoId]?.[i] ?? [] })),
+      })),
+    [stored, keys],
+  )
 
   const createSession = useCallback(({ videoId, start = 0, url, title = '', playlistId = null }) => {
     const now = Date.now()
@@ -70,24 +120,38 @@ export function useSessions() {
       createdAt: now,
       updatedAt: now,
     }
-    setSessions((prev) => [session, ...prev])
+    setStored((prev) => [stripKeys(session), ...prev])
     return session.id
   }, [])
 
-  /** patch can be an object or a function (session) => partialSession */
+  /**
+   * patch can be an object or a function (session) => partialSession.
+   * The function gets the stored session, whose sections have answers only (use setKey for keys).
+   */
   const updateSession = useCallback((id, patch) => {
-    setSessions((prev) =>
+    setStored((prev) =>
       prev.map((s) => {
         if (s.id !== id) return s
         const changes = typeof patch === 'function' ? patch(s) : patch
-        return { ...s, ...changes, updatedAt: Date.now() }
+        return stripKeys({ ...s, ...changes, updatedAt: Date.now() })
       }),
     )
   }, [])
 
-  const deleteSession = useCallback((id) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id))
+  /** Sets (or clears, when tapping the same option) the correct answer of a question for a whole video. */
+  const setKey = useCallback((videoId, sectionIndex, index, option) => {
+    setKeys((prev) => {
+      const video = [...(prev[videoId] ?? [])]
+      const key = [...(video[sectionIndex] ?? [])]
+      key[index] = key[index] === option ? null : option
+      video[sectionIndex] = key
+      return { ...prev, [videoId]: video }
+    })
   }, [])
 
-  return { sessions, createSession, updateSession, deleteSession }
+  const deleteSession = useCallback((id) => {
+    setStored((prev) => prev.filter((s) => s.id !== id))
+  }, [])
+
+  return { sessions, createSession, updateSession, deleteSession, setKey }
 }
