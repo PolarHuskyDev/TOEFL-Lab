@@ -2,6 +2,7 @@ import { PenLine, Trash2, X } from 'lucide-react'
 import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { WRITING_TESTS, getWritingTest } from '@/data/writing'
+import { getWritingFeedback } from '@/data/writing/feedback'
 import { formatDuration } from '@/lib/time'
 import { PAGE_COUNT, getSentenceScore, getWritingBand } from './model'
 
@@ -43,9 +44,16 @@ export function WritingHome({ sessions, onStart, onOpen, onDelete }) {
 }
 
 function summary(test, session) {
-  const { correct, total } = getSentenceScore(test, session)
-  const band = getWritingBand(test, session)
-  return `Sentences ${correct}/${total}` + (band ? ` · ${band.band.toFixed(1)} ${band.cefr}` : ' · not rated')
+  const feedback = getWritingFeedback(session.id)
+  const band = getWritingBand(test, session, feedback)
+  if (!band) {
+    const { correct, total } = getSentenceScore(test, session)
+    return `Sentences ${correct}/${total} · not rated`
+  }
+  return (
+    `${band.points}/${band.max} · ${Math.round(band.fraction * 100)}% · Band ${band.band.toFixed(1)} · ${band.cefr}` +
+    (feedback ? ' · feedback' : '')
+  )
 }
 
 function TestItem({ test, sessions, onStart, onOpen, onDelete }) {

@@ -26,8 +26,14 @@ const BANDS = [
 export function getBand(section, { correct, total }) {
   const raw = total > 0 ? Math.round((correct / total) * 30) : 0
   const { band, cefr } = BANDS.find((b) => raw >= b.min[section])
-  return { band, cefr }
+  return { band, cefr, raw }
+}
+
+/** The steps from percentage to band, for "How it's calculated": ["80%", "24/30", "5.0"]. */
+export function bandChain({ correct, total }, { raw, band }) {
+  const percent = total > 0 ? Math.round((correct / total) * 100) : 0
+  return [`${percent}%`, `${raw}/30`, band.toFixed(1)]
 }
 
 export const BAND_NOTE =
-  'Band and CEFR are estimated from your percentage with the ETS 1–6 scale. The real test is adaptive and weights questions by difficulty, so your official score may differ.'
+  'Your percentage is scaled to the old 0–30 section score and converted to the 1–6 band with the ETS table. The real test is adaptive and weights questions by difficulty, so your official score may differ.'

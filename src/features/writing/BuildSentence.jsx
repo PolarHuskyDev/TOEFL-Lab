@@ -1,6 +1,7 @@
-import { Check, X } from 'lucide-react'
+import { Check, MessageSquare, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { correctSentence, parseResponse } from './model'
+import { Comment } from './Feedback'
+import { answeredSentence, correctSentence, parseResponse } from './model'
 
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -111,21 +112,12 @@ export function BuildSentence({ sentence, picks, onChange, review = false }) {
   )
 }
 
-/** One-line result for the review list. */
-export function SentenceResult({ index, sentence, picks, correct }) {
-  const parts = parseResponse(sentence.response)
-  const answer = parts
-    .map((part, i) => {
-      if (part.type === 'text') return part.value
-      const chunk = picks?.[part.index]
-      const text = chunk == null ? '___' : sentence.chunks[chunk]
-      return i === 0 ? capitalize(text) : text
-    })
-    .join(' ')
-    .replace(/\s+([.?!,])/g, '$1')
+/** One-line result for the review list, with the evaluator's comment if there is one. */
+export function SentenceResult({ index, sentence, picks, correct, comment }) {
+  const answer = answeredSentence(sentence, picks)
 
   return (
-    <details className="group rounded-lg border">
+    <details className="group rounded-lg border" open={comment ? true : undefined}>
       <summary
         className={cn(
           'flex cursor-pointer list-none items-center gap-3 rounded-lg p-3 [&::-webkit-details-marker]:hidden',
@@ -134,10 +126,12 @@ export function SentenceResult({ index, sentence, picks, correct }) {
       >
         <span className="w-6 shrink-0 text-right text-sm tabular-nums text-muted-foreground">{index + 1}.</span>
         <span className="min-w-0 flex-1 text-sm">{answer}</span>
+        {comment && <MessageSquare className="size-4 shrink-0 text-primary" aria-label="Has a comment" />}
         {correct ? <Check className="size-4 shrink-0 text-green-600" /> : <X className="size-4 shrink-0 text-destructive" />}
       </summary>
-      <div className="p-3">
+      <div className="flex flex-col gap-3 p-3">
         <BuildSentence sentence={sentence} picks={picks ?? []} review />
+        {comment && <Comment>{comment}</Comment>}
       </div>
     </details>
   )

@@ -1,6 +1,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { BAND_NOTE } from '@/lib/toefl'
+import { BandBreakdown } from '@/components/band-breakdown'
+import { BAND_NOTE, bandChain } from '@/lib/toefl'
 import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { OPTIONS, buildModule, getBand, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
@@ -48,7 +49,7 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
             </p>
           </div>
         </div>
-        <p className="-mt-4 text-xs text-muted-foreground">{BAND_NOTE}</p>
+        <BandBreakdown chainLabel="Score → 0–30 → band" chain={bandChain({ correct, total }, band)} note={BAND_NOTE} />
 
         {lookedUp.length > 0 && <LookedUpWords words={lookedUp} glossary={test.glossary} />}
 

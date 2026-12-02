@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Check, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { BAND_NOTE, getBand } from '@/lib/toefl'
+import { BandBreakdown } from '@/components/band-breakdown'
+import { BAND_NOTE, bandChain, getBand } from '@/lib/toefl'
 import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { OPTIONS, getScore, getSectionScore, isFullyGraded, missingKeys } from './score'
@@ -55,7 +56,9 @@ export function ListeningReview({ session, onSetKey, onResume, onDone }) {
             </div>
           )}
         </div>
-        {complete && <p className="-mt-2 text-xs text-muted-foreground">{BAND_NOTE}</p>}
+        {band && (
+          <BandBreakdown chainLabel="Score → 0–30 → band" chain={bandChain({ correct, total }, band)} note={BAND_NOTE} className="-mt-2" />
+        )}
 
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">

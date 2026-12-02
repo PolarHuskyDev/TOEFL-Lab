@@ -1,14 +1,19 @@
+import { BandBreakdown } from '@/components/band-breakdown'
 import { Button } from '@/components/ui/button'
 import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { getWritingFeedback } from '@/data/writing/feedback'
 import { SentenceResult } from './BuildSentence'
+import { ExportAttempt, FeedbackSummary, TaskFeedback } from './Feedback'
 import { DiscussionPrompt, EmailHeader, EmailPrompt, ResponseBox } from './WritingTasks'
 import {
   DISCUSSION_LIMIT_MS,
   DISCUSSION_MIN_WORDS,
   EMAIL_LIMIT_MS,
-  RUBRIC,
+  DISCUSSION_RUBRIC,
+  EMAIL_RUBRIC,
   WRITING_BAND_NOTE,
+  exportAttempt,
   getSentenceScore,
   getWritingBand,
   isSentenceCorrect,
@@ -17,29 +22,32 @@ import {
 
 export function WritingReview({ test, session, onRate, onRetry, onDone }) {
   const { correct, total } = getSentenceScore(test, session)
-  const band = getWritingBand(test, session)
+  const feedback = getWritingFeedback(session.id)
+  const band = getWritingBand(test, session, feedback)
 
   return (
     <>
       <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6">
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg border p-4 text-center">
-            <p className="text-sm text-muted-foreground">Build a Sentence</p>
-            <p className="text-4xl font-semibold tabular-nums">
-              {correct}/{total}
+            <p className="text-sm text-muted-foreground">Score</p>
+            <p className="text-4xl font-semibold tabular-nums">{band ? `${band.points}/${band.max}` : '–'}</p>
+            <p className="text-sm text-muted-foreground">
+              {band ? `${Math.round(band.fraction * 100)}%` : 'Rate both tasks below'}
             </p>
-            <p className="text-sm text-muted-foreground">{Math.round((correct / total) * 100)}%</p>
           </div>
           <div className="rounded-lg border p-4 text-center">
             <p className="text-sm text-muted-foreground">Band · CEFR</p>
-            {band ? (
-              <p className="text-4xl font-semibold tabular-nums">
-                {band.band.toFixed(1)} <span className="text-primary">{band.cefr}</span>
-              </p>
-            ) : (
-              <p className="text-4xl font-semibold text-muted-foreground">–</p>
-            )}
-            <p className="text-sm text-muted-foreground">{band ? 'Rough estimate' : 'Rate both tasks below'}</p>
+            <p className="text-4xl font-semibold tabular-nums">
+              {band ? (
+                <>
+                  {band.band.toFixed(1)} <span className="text-primary">{band.cefr}</span>
+                </>
+              ) : (
+                '–'
+              )}
+            </p>
+            <p className="text-sm text-muted-foreground">TOEFL estimate</p>
           </div>
           {session.elapsedMs > 0 && (
             <div className="col-span-2 flex items-baseline justify-between rounded-lg border px-4 py-3">
@@ -48,7 +56,19 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
             </div>
           )}
         </div>
-        <p className="-mt-4 text-xs text-muted-foreground">{WRITING_BAND_NOTE}</p>
+        {band && (
+          <BandBreakdown
+            rows={band.parts.map((p) => ({
+              label: `${p.label} (${SOURCE[p.source]})`,
+              value: `${p.score}/${p.max} = ${Math.round((p.score / p.max) * 100)}%`,
+            }))}
+            chainLabel={`Total ${band.points}/${band.max} → 1 + 5 × % → band`}
+            chain={[`${Math.round(band.fraction * 100)}%`, band.raw.toFixed(2), band.band.toFixed(1)]}
+            note={WRITING_BAND_NOTE}
+          />
+        )}
+
+        {feedback?.summary && <FeedbackSummary summary={feedback.summary} />}
 
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
@@ -64,6 +84,7 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
               sentence={sentence}
               picks={session.sentences[i]}
               correct={isSentenceCorrect(sentence, session.sentences[i])}
+              comment={feedback?.sentences?.[i]}
             />
           ))}
         </section>
@@ -76,6 +97,8 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
           limitMs={EMAIL_LIMIT_MS}
           rating={session.ratings?.email}
           onRate={(value) => onRate('email', value)}
+          feedback={feedback?.email}
+          rubric={EMAIL_RUBRIC}
           checklist={test.email.bullets}
         >
           <EmailHeader email={test.email} />
@@ -90,6 +113,8 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
           minWords={DISCUSSION_MIN_WORDS}
           rating={session.ratings?.discussion}
           onRate={(value) => onRate('discussion', value)}
+          feedback={feedback?.discussion}
+          rubric={DISCUSSION_RUBRIC}
           checklist={[
             'States a clear opinion on the professor’s question.',
             'Supports it with reasons, examples or details.',
@@ -97,6 +122,8 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
             `Has at least ${DISCUSSION_MIN_WORDS} words.`,
           ]}
         />
+
+        <ExportAttempt text={exportAttempt(test, session)} />
       </main>
 
       <footer className="grid grid-cols-2 gap-2 border-t p-3 md:flex md:justify-end md:*:min-w-36">
@@ -111,7 +138,9 @@ export function WritingReview({ test, session, onRate, onRetry, onDone }) {
   )
 }
 
-function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, onRate, checklist, children }) {
+const SOURCE = { auto: 'auto-checked', own: 'your rating', evaluator: 'evaluator' }
+
+function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, onRate, checklist, feedback, rubric, children }) {
   const words = wordCount(text)
   return (
     <section className="flex flex-col gap-3">
@@ -138,6 +167,8 @@ function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, on
           <ResponseBox label={`Your ${title.toLowerCase()}`} value={text} readOnly minWords={minWords} />
         </div>
       </div>
+
+      {feedback && <TaskFeedback feedback={feedback} />}
 
       <div className="flex flex-col gap-3 rounded-lg border p-3">
         <div>
@@ -168,12 +199,16 @@ function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, on
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            {rating == null ? 'Pick a score using the guide below.' : RUBRIC.find((r) => r.score === rating).text}
+            {rating == null
+              ? feedback?.score != null
+                ? `Using the evaluator’s score (${feedback.score}) until you rate it.`
+                : 'Pick a score using the guide below.'
+              : rubric.find((r) => r.score === rating).text}
           </p>
           <details>
-            <summary className="cursor-pointer text-xs text-muted-foreground">Scoring guide</summary>
+            <summary className="cursor-pointer text-xs text-muted-foreground">ETS scoring guide</summary>
             <ul className="mt-2 flex flex-col gap-1 text-xs">
-              {RUBRIC.map((r) => (
+              {rubric.map((r) => (
                 <li key={r.score}>
                   <span className="font-semibold tabular-nums">{r.score}</span> — {r.text}
                 </li>
