@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BAND_NOTE, getBand } from '@/lib/toefl'
+import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { OPTIONS, getScore, getSectionScore, isFullyGraded, missingKeys } from './score'
 
@@ -47,6 +48,12 @@ export function ListeningReview({ session, onSetKey, onResume, onDone }) {
             </p>
             <p className="text-sm text-muted-foreground">{band ? 'TOEFL estimate' : 'Grade all questions'}</p>
           </div>
+          {session.elapsedMs > 0 && (
+            <div className="col-span-2 flex items-baseline justify-between rounded-lg border px-4 py-3">
+              <p className="text-sm text-muted-foreground">Time</p>
+              <p className="text-2xl font-semibold tabular-nums">{formatDuration(session.elapsedMs)}</p>
+            </div>
+          )}
         </div>
         {complete && <p className="-mt-2 text-xs text-muted-foreground">{BAND_NOTE}</p>}
 

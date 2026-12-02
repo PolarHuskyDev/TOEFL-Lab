@@ -3,6 +3,7 @@ import { BookOpen, Headphones } from 'lucide-react'
 import { useSessions } from '@/hooks/use-sessions'
 import { useReadingSessions } from '@/hooks/use-reading-sessions'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { ExamTimer } from '@/components/exam-timer'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ListeningHome } from '@/features/listening/ListeningHome'
 import { ListeningPractice } from '@/features/listening/ListeningPractice'
@@ -66,6 +67,16 @@ function App() {
           <ReadingLayout
             title={test.title}
             subtitle={finished ? 'Review' : `Module ${readingSession.module + 1} of ${test.modules.length}`}
+            timer={
+              !finished && (
+                <ExamTimer
+                  elapsedMs={readingSession.elapsedMs}
+                  onAddTime={(ms) =>
+                    reading.updateSession(readingSession.id, (s) => ({ elapsedMs: (s.elapsedMs ?? 0) + ms }))
+                  }
+                />
+              )
+            }
             onExit={goHome}
           >
             {finished ? (
@@ -95,6 +106,15 @@ function App() {
         session={session}
         title={isPractice ? 'Listening practice' : 'Review'}
         review={!isPractice}
+        timer={
+          isPractice && (
+            <ExamTimer
+              key={session.id}
+              elapsedMs={session.elapsedMs}
+              onAddTime={(ms) => updateSession(session.id, (s) => ({ elapsedMs: (s.elapsedMs ?? 0) + ms }))}
+            />
+          )
+        }
         onExit={goHome}
       >
         {isPractice ? (

@@ -1,6 +1,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BAND_NOTE } from '@/lib/toefl'
+import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { OPTIONS, buildModule, getBand, getLookedUpWords, getModuleScore, getScore, isAnswered, isCorrect, pageQuestions } from './model'
 import { CompleteWords } from './CompleteWords'
@@ -32,6 +33,12 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
             </p>
             <p className="text-sm text-muted-foreground">TOEFL estimate</p>
           </div>
+          {session.elapsedMs > 0 && (
+            <div className="col-span-2 flex items-baseline justify-between rounded-lg border px-4 py-3">
+              <p className="text-sm text-muted-foreground">Time</p>
+              <p className="text-2xl font-semibold tabular-nums">{formatDuration(session.elapsedMs)}</p>
+            </div>
+          )}
           <div className="col-span-2 flex items-baseline justify-between rounded-lg border px-4 py-3">
             <p className="text-sm text-muted-foreground">Words looked up</p>
             <p className="text-sm text-muted-foreground">

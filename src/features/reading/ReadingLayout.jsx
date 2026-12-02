@@ -7,7 +7,7 @@ import { TranslateToggle } from './Translate'
  * Shell for reading practice and review. Narrow on phones, wide enough for two columns on tablets/desktop.
  * Must be rendered inside a TranslateProvider.
  */
-export function ReadingLayout({ title, subtitle, onExit, children }) {
+export function ReadingLayout({ title, subtitle, timer, onExit, children }) {
   return (
     <div className="mx-auto flex h-(--app-height) max-w-md flex-col md:max-w-5xl">
       <header className="flex items-center gap-2 border-b px-2 py-2">
@@ -18,6 +18,7 @@ export function ReadingLayout({ title, subtitle, onExit, children }) {
           <p className="truncate text-sm font-medium">{title}</p>
           {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
         </div>
+        {timer}
         <TranslateToggle />
         <ThemeToggle />
       </header>

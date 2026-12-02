@@ -1,7 +1,8 @@
-import { BookOpen, Trash2 } from 'lucide-react'
+import { BookOpen, Trash2, X } from 'lucide-react'
 import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { READING_TESTS, getReadingTest } from '@/data/reading'
+import { formatDuration } from '@/lib/time'
 import { buildModule, getBand, getScore } from './model'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -21,6 +22,7 @@ export function ReadingHome({ sessions, onStart, onOpen, onDelete }) {
               sessions={sessions.filter((s) => s.testId === test.id)}
               onStart={onStart}
               onOpen={onOpen}
+              onDelete={onDelete}
             />
           ))}
         </ul>
@@ -40,13 +42,17 @@ export function ReadingHome({ sessions, onStart, onOpen, onDelete }) {
   )
 }
 
-function TestItem({ test, sessions, onStart, onOpen }) {
+function TestItem({ test, sessions, onStart, onOpen, onDelete }) {
+  const confirm = useConfirm()
   const questionCount = test.modules.reduce((n, m) => n + buildModule(m).questions.length, 0)
   const inProgress = sessions.find((s) => s.status === 'in-progress')
   const lastFinished = sessions.find((s) => s.status === 'finished')
 
   let status = `${test.modules.length} modules · ${questionCount} questions`
-  if (inProgress) status = `In progress · Module ${inProgress.module + 1}`
+  if (inProgress) {
+    status = `In progress · Module ${inProgress.module + 1}`
+    if (inProgress.elapsedMs > 0) status += ` · ${formatDuration(inProgress.elapsedMs)}`
+  }
   else if (lastFinished) {
     const score = getScore(test, lastFinished)
     const { band, cefr } = getBand(score)
@@ -63,9 +69,27 @@ function TestItem({ test, sessions, onStart, onOpen }) {
         <p className="text-xs text-muted-foreground">{status}</p>
       </div>
       {inProgress ? (
-        <Button size="sm" onClick={() => onOpen(inProgress)}>
-          Continue
-        </Button>
+        <>
+          <Button size="sm" onClick={() => onOpen(inProgress)}>
+            Continue
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Discard attempt"
+            onClick={async () => {
+              const ok = await confirm({
+                title: 'Discard this attempt?',
+                description: 'Your answers so far will be removed and the test will start over.',
+                confirmText: 'Discard',
+                destructive: true,
+              })
+              if (ok) onDelete(inProgress.id)
+            }}
+          >
+            <X />
+          </Button>
+        </>
       ) : (
         <Button size="sm" variant={lastFinished ? 'outline' : 'default'} onClick={() => onStart(test)}>
           {lastFinished ? 'Retry' : 'Start'}
@@ -88,6 +112,7 @@ function HistoryItem({ session, onOpen, onDelete }) {
         <p className="text-xs text-muted-foreground">{dateFormat.format(session.updatedAt)}</p>
         <p className="text-xs">
           {correct}/{total} correct · {Math.round((correct / total) * 100)}% · Band {band.toFixed(1)} · {cefr}
+          {session.elapsedMs > 0 && ` · ${formatDuration(session.elapsedMs)}`}
         </p>
       </button>
       <Button

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { thumbnailUrl } from '@/lib/youtube'
 import { getBand } from '@/lib/toefl'
+import { formatDuration } from '@/lib/time'
 import { getScore, isFullyGraded } from './score'
 import { PlaylistsPanel } from './PlaylistsPanel'
 
@@ -76,6 +77,7 @@ function SessionItem({ session, onOpen, onDelete }) {
   } else if (finished && graded > 0) summary = `${correct}/${total} correct · ${graded} of ${total} graded`
   else if (finished) summary += ' · not graded'
   if (session.sections.length > 1) summary += ` · ${session.sections.length} sections`
+  if (session.elapsedMs > 0) summary += ` · ${formatDuration(session.elapsedMs)}`
 
   return (
     <li className="flex items-center gap-3 rounded-lg border p-2">

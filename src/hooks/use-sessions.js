@@ -81,6 +81,7 @@ function newId() {
  *     answers: ('A'|'B'|'C'|'D'|null)[],
  *     key: ('A'|'B'|'C'|'D'|null)[], // correct answers: the video's saved key, shared by all its attempts
  *   }[],
+ *   elapsedMs: number,          // time spent practicing; only runs while practice is open (see ExamTimer)
  *   createdAt, updatedAt
  * }
  *
@@ -117,6 +118,7 @@ export function useSessions() {
       section: 0,
       current: 0,
       sections: [emptySection()],
+      elapsedMs: 0,
       createdAt: now,
       updatedAt: now,
     }

@@ -27,6 +27,7 @@ function newId() {
  *   page: number,              // current page inside the module
  *   answers: (string | null)[][], // [module][question]: letters typed or 'A'-'D'
  *   lookups: { word, module, page, at }[], // words translated while practicing (word = glossary key)
+ *   elapsedMs: number,         // time spent practicing; only runs while the test is open (see ExamTimer)
  *   createdAt, updatedAt
  * }
  */
@@ -51,6 +52,7 @@ export function useReadingSessions() {
       page: 0,
       answers: emptyAnswers(test),
       lookups: [],
+      elapsedMs: 0,
       createdAt: now,
       updatedAt: now,
     }

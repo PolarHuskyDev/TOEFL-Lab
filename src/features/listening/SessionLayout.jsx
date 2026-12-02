@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
  * The video is shown while practicing and hidden in review; the header button toggles it.
  * Phones/tablets stack video and content; desktop puts them side by side.
  */
-export function SessionLayout({ session, title, review = false, onExit, children }) {
+export function SessionLayout({ session, title, review = false, timer, onExit, children }) {
   const [videoShown, setVideoShown] = useState(!review)
   const [prevReview, setPrevReview] = useState(review)
   if (review !== prevReview) {
@@ -31,6 +31,7 @@ export function SessionLayout({ session, title, review = false, onExit, children
           <ArrowLeft />
         </Button>
         <p className="min-w-0 flex-1 truncate text-sm font-medium">{session.title || title}</p>
+        {timer}
         <Button
           variant="ghost"
           size="sm"
