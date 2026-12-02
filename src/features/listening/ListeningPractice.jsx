@@ -118,8 +118,8 @@ export function ListeningPractice({ session, onChange, onFinish }) {
         </div>
       </main>
 
-      <footer className="grid grid-cols-3 gap-2 border-t p-3">
-        <Button variant="outline" size="lg" onClick={goBack} disabled={current === 0 && section === 0}>
+      <footer className="grid grid-cols-3 gap-2 border-t p-3 md:flex md:justify-end md:*:min-w-36">
+        <Button variant="outline" size="lg" className="md:mr-auto" onClick={goBack} disabled={current === 0 && section === 0}>
           <ChevronLeft data-icon="inline-start" />
           Back
         </Button>

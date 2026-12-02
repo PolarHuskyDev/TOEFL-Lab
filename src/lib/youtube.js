@@ -44,7 +44,8 @@ function parseStart(value) {
 }
 
 export function embedUrl(id, start = 0) {
-  const params = new URLSearchParams({ playsinline: '1', rel: '0' })
+  // enablejsapi lets the page send commands (e.g. pause when the player is hidden).
+  const params = new URLSearchParams({ playsinline: '1', rel: '0', enablejsapi: '1' })
   if (start) params.set('start', String(start))
   return `https://www.youtube-nocookie.com/embed/${id}?${params}`
 }

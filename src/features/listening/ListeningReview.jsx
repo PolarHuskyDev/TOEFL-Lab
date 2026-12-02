@@ -85,8 +85,8 @@ export function ListeningReview({ session, onSetKey, onResume, onDone }) {
         ))}
       </main>
 
-      <footer className="grid grid-cols-2 gap-2 border-t p-3">
-        <Button variant="outline" size="lg" onClick={onResume}>
+      <footer className="grid grid-cols-2 gap-2 border-t p-3 md:flex md:justify-end md:*:min-w-36">
+        <Button variant="outline" size="lg" className="md:mr-auto" onClick={onResume}>
           Keep practicing
         </Button>
         <Button size="lg" onClick={onDone}>

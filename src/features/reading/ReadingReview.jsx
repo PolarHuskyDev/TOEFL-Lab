@@ -16,7 +16,7 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
 
   return (
     <>
-      <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
+      <main className="flex flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6">
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg border p-4 text-center">
             <p className="text-sm text-muted-foreground">Score</p>
@@ -52,8 +52,8 @@ export function ReadingReview({ test, session, onRetry, onDone }) {
 
       <TranslationPanel />
 
-      <footer className="grid grid-cols-2 gap-2 border-t p-3">
-        <Button variant="outline" size="lg" onClick={onRetry}>
+      <footer className="grid grid-cols-2 gap-2 border-t p-3 md:flex md:justify-end md:*:min-w-36">
+        <Button variant="outline" size="lg" className="md:mr-auto" onClick={onRetry}>
           Try again
         </Button>
         <Button size="lg" onClick={onDone}>
@@ -147,8 +147,17 @@ function ChoiceReview({ page, question, value }) {
         </span>
         <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="flex flex-col gap-3 p-3">
-        <details className="rounded-md border">
+      <div className="flex flex-col gap-3 p-3 md:grid md:grid-cols-2 md:items-start md:gap-4">
+        {/* Desktop: the text is always visible next to the question. */}
+        <div className="hidden max-h-[70dvh] overflow-y-auto rounded-md border p-3 md:block">
+          <p className="pb-2 text-sm text-muted-foreground">
+            {page.item.heading}
+            {page.question.evidence?.length > 0 && ' · answer highlighted'}
+          </p>
+          <PassageView item={page.item} highlight={page.question.evidence} />
+        </div>
+        {/* Phone: the text is collapsed to save space. */}
+        <details className="rounded-md border md:hidden">
           <summary className="cursor-pointer p-2 text-sm text-muted-foreground">
             {page.item.heading} · show text
             {page.question.evidence?.length > 0 && ' · answer highlighted'}

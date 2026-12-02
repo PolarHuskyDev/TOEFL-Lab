@@ -88,10 +88,9 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
         }}
       />
 
-      <main ref={mainRef} className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
-
+      <main ref={mainRef} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 md:p-6">
         {page.type === 'complete-words' ? (
-          <section className="flex flex-col gap-3">
+          <section className="mx-auto flex w-full max-w-3xl flex-col gap-3">
             <div>
               <p className="text-sm text-muted-foreground">
                 Questions {page.start + 1}–{page.start + page.count}
@@ -107,22 +106,25 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
             />
           </section>
         ) : (
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3 md:min-h-0 md:flex-1">
             <div>
               <p className="text-sm text-muted-foreground">
                 Question {page.index + 1} of {questions.length}
               </p>
               <h2 className="text-lg font-semibold">{page.item.heading}</h2>
             </div>
-            <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+            {/* Desktop: passage and question side by side, each scrolling on its own (like the real test). */}
+            <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:gap-6">
               <div className="max-h-[42dvh] overflow-y-auto rounded-lg border bg-card p-4 md:max-h-none">
                 <PassageView item={page.item} />
               </div>
-              <QuestionView
-                question={page.question}
-                value={answers[page.index]}
-                onSelect={(option) => setAnswer(page.index, option)}
-              />
+              <div className="md:overflow-y-auto md:pr-1">
+                <QuestionView
+                  question={page.question}
+                  value={answers[page.index]}
+                  onSelect={(option) => setAnswer(page.index, option)}
+                />
+              </div>
             </div>
           </section>
         )}
@@ -130,8 +132,8 @@ export function ReadingPractice({ test, session, onChange, onFinish }) {
 
       <TranslationPanel />
 
-      <footer className="grid grid-cols-3 gap-2 border-t p-3">
-        <Button variant="outline" size="lg" onClick={() => goToPage(session.page - 1)} disabled={session.page === 0}>
+      <footer className="grid grid-cols-3 gap-2 border-t p-3 md:flex md:justify-end md:*:min-w-36">
+        <Button variant="outline" size="lg" className="md:mr-auto" onClick={() => goToPage(session.page - 1)} disabled={session.page === 0}>
           <ChevronLeft data-icon="inline-start" />
           Back
         </Button>

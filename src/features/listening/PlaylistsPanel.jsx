@@ -116,12 +116,13 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
             </div>
 
             {isOpen && (
-              <ul className="flex flex-col border-t">
+              <ul className="flex flex-col border-t md:grid md:grid-cols-2">
                 {playlist.videos.length === 0 && (
                   <li className="p-3 text-sm text-muted-foreground">{loading ? 'Loading videos…' : 'No videos.'}</li>
                 )}
                 {playlist.videos.map((video, i) => (
-                  <li key={video.id} className="border-b last:border-b-0">
+                  <li key={video.id} className="border-b last:border-b-0 md:odd:border-r">
+
                     <button
                       type="button"
                       onClick={() => onPickVideo({ ...video, playlistId: playlist.id })}

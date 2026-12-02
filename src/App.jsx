@@ -91,7 +91,12 @@ function App() {
   if ((view.name === 'practice' || view.name === 'review') && session) {
     const isPractice = view.name === 'practice'
     return (
-      <SessionLayout session={session} title={isPractice ? 'Listening practice' : 'Review'} onExit={goHome}>
+      <SessionLayout
+        session={session}
+        title={isPractice ? 'Listening practice' : 'Review'}
+        review={!isPractice}
+        onExit={goHome}
+      >
         {isPractice ? (
           <ListeningPractice
             session={session}
@@ -124,7 +129,7 @@ function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-(--app-height) max-w-md flex-col gap-4 p-4">
+    <div className="mx-auto flex min-h-(--app-height) w-full max-w-md flex-col gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <header className="flex items-center gap-2 pt-2">
         <img src="/logo.png" alt="" className="size-7 rounded-md" />
         <h1 className="text-xl font-semibold">TOEFL Lab</h1>

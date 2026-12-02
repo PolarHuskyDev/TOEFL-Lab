@@ -55,7 +55,7 @@ function SessionList({ title, sessions, onOpen, onDelete }) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 md:grid-cols-2">
         {sessions.map((s) => (
           <SessionItem key={s.id} session={s} onOpen={onOpen} onDelete={onDelete} />
         ))}

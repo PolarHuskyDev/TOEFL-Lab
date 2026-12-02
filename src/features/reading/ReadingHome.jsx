@@ -13,7 +13,7 @@ export function ReadingHome({ sessions, onStart, onOpen, onDelete }) {
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-muted-foreground">Tests</h2>
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 md:grid-cols-2">
           {READING_TESTS.map((test) => (
             <TestItem
               key={test.id}
@@ -29,7 +29,7 @@ export function ReadingHome({ sessions, onStart, onOpen, onDelete }) {
       {finished.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-muted-foreground">History</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid gap-2 md:grid-cols-2">
             {finished.map((s) => (
               <HistoryItem key={s.id} session={s} onOpen={onOpen} onDelete={onDelete} />
             ))}
