@@ -13,7 +13,7 @@ const SAVE_EVERY_MS = 10_000
  * `onAddTime(ms)` with the extra time: every few seconds, when the app is hidden, and on unmount.
  * Tapping the timer hides the digits (like the real test) without stopping it.
  */
-export function ExamTimer({ elapsedMs = 0, onAddTime, className }) {
+export function ExamTimer({ elapsedMs = 0, onAddTime, limitMs, className }) {
   const startRef = useRef(null)
   const addRef = useRef(onAddTime)
   const [now, setNow] = useState(() => Date.now())
@@ -68,19 +68,24 @@ export function ExamTimer({ elapsedMs = 0, onAddTime, className }) {
 
   const running = start == null ? 0 : Math.max(0, now - start)
   const total = elapsedMs + running
+  // With a limit it counts down, and keeps counting (as "+m:ss") once time is up.
+  const over = limitMs != null && total > limitMs
+  const label =
+    limitMs == null ? formatDuration(total) : over ? `+${formatDuration(total - limitMs)}` : formatDuration(limitMs - total)
 
   return (
     <button
       type="button"
       onClick={() => setShown((v) => !v)}
-      aria-label={shown ? `Time ${formatDuration(total)}, tap to hide` : 'Show time'}
+      aria-label={shown ? `${limitMs == null ? 'Time' : over ? 'Over time by' : 'Time left'} ${label}, tap to hide` : 'Show time'}
       className={cn(
         'flex h-8 items-center gap-1.5 rounded-md px-2 text-sm tabular-nums text-muted-foreground hover:bg-accent',
+        over && 'text-destructive',
         className,
       )}
     >
       <Timer className="size-4" />
-      {shown && <span>{formatDuration(total)}</span>}
+      {shown && <span>{label}</span>}
     </button>
   )
 }

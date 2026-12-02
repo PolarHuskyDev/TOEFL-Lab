@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { BookOpen, Headphones } from 'lucide-react'
+import { BookOpen, Headphones, PenLine } from 'lucide-react'
 import { useSessions } from '@/hooks/use-sessions'
 import { useReadingSessions } from '@/hooks/use-reading-sessions'
+import { useWritingSessions } from '@/hooks/use-writing-sessions'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ExamTimer } from '@/components/exam-timer'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -16,13 +17,21 @@ import { ReadingPractice } from '@/features/reading/ReadingPractice'
 import { ReadingReview } from '@/features/reading/ReadingReview'
 import { TranslateProvider } from '@/features/reading/Translate'
 import { getReadingTest } from '@/data/reading'
+import { getWritingTest } from '@/data/writing'
+import { WritingHome } from '@/features/writing/WritingHome'
+import { WritingLayout } from '@/features/writing/WritingLayout'
+import { WritingPractice } from '@/features/writing/WritingPractice'
+import { WritingReview } from '@/features/writing/WritingReview'
+import { PAGE_COUNT } from '@/features/writing/model'
 import { fetchVideoTitle } from '@/lib/youtube'
 
 const AREA_KEY = 'toefl-lab:area'
+const AREAS = ['listening', 'reading', 'writing']
 
 function loadArea() {
   try {
-    return localStorage.getItem(AREA_KEY) === 'reading' ? 'reading' : 'listening'
+    const value = localStorage.getItem(AREA_KEY)
+    return AREAS.includes(value) ? value : 'listening'
   } catch {
     return 'listening'
   }
@@ -31,6 +40,7 @@ function loadArea() {
 function App() {
   const { sessions, createSession, updateSession, deleteSession, setKey } = useSessions()
   const reading = useReadingSessions()
+  const writing = useWritingSessions()
   const [view, setView] = useState({ name: 'home' })
   const [area, setArea] = useState(loadArea)
 
@@ -48,6 +58,57 @@ function App() {
   function startReading(test) {
     const id = reading.createSession(test)
     setView({ name: 'reading', sessionId: id })
+  }
+
+  function startWriting(test) {
+    const id = writing.createSession(test)
+    setView({ name: 'writing', sessionId: id })
+  }
+
+  if (view.name === 'writing') {
+    const writingSession = writing.sessions.find((s) => s.id === view.sessionId)
+    const test = writingSession && getWritingTest(writingSession.testId)
+    if (writingSession && test) {
+      const finished = writingSession.status === 'finished'
+      return (
+        <WritingLayout
+          title={test.title}
+          subtitle={finished ? 'Review' : `Question ${Math.min(writingSession.page, PAGE_COUNT - 1) + 1} of ${PAGE_COUNT}`}
+          timer={
+            !finished && (
+              <ExamTimer
+                key={writingSession.id}
+                elapsedMs={writingSession.elapsedMs}
+                onAddTime={(ms) =>
+                  writing.updateSession(writingSession.id, (s) => ({ elapsedMs: (s.elapsedMs ?? 0) + ms }))
+                }
+              />
+            )
+          }
+          onExit={goHome}
+        >
+          {finished ? (
+            <WritingReview
+              test={test}
+              session={writingSession}
+              onRate={(task, value) =>
+                writing.updateSession(writingSession.id, (s) => ({ ratings: { ...s.ratings, [task]: value } }))
+              }
+              onRetry={() => startWriting(test)}
+              onDone={goHome}
+            />
+          ) : (
+            <WritingPractice
+              key={writingSession.id}
+              test={test}
+              session={writingSession}
+              onChange={(patch) => writing.updateSession(writingSession.id, patch)}
+              onFinish={() => writing.updateSession(writingSession.id, { status: 'finished', page: 0 })}
+            />
+          )}
+        </WritingLayout>
+      )
+    }
   }
 
   if (view.name === 'reading') {
@@ -166,10 +227,21 @@ function App() {
             <BookOpen />
             Reading
           </TabsTrigger>
+          <TabsTrigger value="writing">
+            <PenLine />
+            Writing
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {area === 'listening' ? (
+      {area === 'writing' ? (
+        <WritingHome
+          sessions={writing.sessions}
+          onStart={startWriting}
+          onOpen={(s) => setView({ name: 'writing', sessionId: s.id })}
+          onDelete={writing.deleteSession}
+        />
+      ) : area === 'listening' ? (
         <ListeningHome
           sessions={sessions}
           onStart={(data) => {
