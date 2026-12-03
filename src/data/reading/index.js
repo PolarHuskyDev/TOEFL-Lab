@@ -41,8 +41,31 @@ import practice7 from './practice-7'
 import practice8 from './practice-8'
 import practice9 from './practice-9'
 import practice10 from './practice-10'
+import practice11 from './practice-11'
+import practice12 from './practice-12'
+import practice13 from './practice-13'
+import practice14 from './practice-14'
+import practice15 from './practice-15'
+import practice16 from './practice-16'
 
-export const READING_TESTS = [practice1, practice2, practice3, practice4, practice5, practice6, practice7, practice8, practice9, practice10]
+export const READING_TESTS = [
+  practice1,
+  practice2,
+  practice3,
+  practice4,
+  practice5,
+  practice6,
+  practice7,
+  practice8,
+  practice9,
+  practice10,
+  practice11,
+  practice12,
+  practice13,
+  practice14,
+  practice15,
+  practice16,
+]
 
 export function getReadingTest(id) {
   return READING_TESTS.find((t) => t.id === id) ?? null
