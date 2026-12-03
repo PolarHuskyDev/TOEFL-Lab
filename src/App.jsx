@@ -5,7 +5,7 @@ import { useReadingSessions } from '@/hooks/use-reading-sessions'
 import { useWritingSessions } from '@/hooks/use-writing-sessions'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ExamTimer } from '@/components/exam-timer'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
 import { ListeningHome } from '@/features/listening/ListeningHome'
 import { ListeningPractice } from '@/features/listening/ListeningPractice'
 import { ListeningReview } from '@/features/listening/ListeningReview'
@@ -26,7 +26,12 @@ import { PAGE_COUNT } from '@/features/writing/model'
 import { fetchVideoTitle } from '@/lib/youtube'
 
 const AREA_KEY = 'toefl-lab:area'
-const AREAS = ['listening', 'reading', 'writing']
+const AREA_TABS = [
+  { value: 'listening', label: 'Listening', icon: Headphones },
+  { value: 'reading', label: 'Reading', icon: BookOpen },
+  { value: 'writing', label: 'Writing', icon: PenLine },
+]
+const AREAS = AREA_TABS.map((a) => a.value)
 
 function loadArea() {
   try {
@@ -210,30 +215,35 @@ function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-(--app-height) w-full max-w-md flex-col gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:px-8">
-      <header className="flex items-center gap-2 pt-2">
-        <img src="/logo.png" alt="" className="size-7 rounded-md" />
-        <h1 className="text-xl font-semibold">TOEFL Lab</h1>
-        <ThemeToggle className="ml-auto" />
+    <div className="flex min-h-(--app-height) flex-col">
+      <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-6">
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="" className="size-7 rounded-md" />
+            <h1 className="text-base font-semibold tracking-tight">TOEFL Lab</h1>
+          </div>
+          <nav aria-label="Sections" className="flex items-center gap-1">
+            {AREA_TABS.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-current={area === value ? 'page' : undefined}
+                onClick={() => changeArea(value)}
+                className={cn(
+                  'inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4',
+                  area === value && 'bg-muted text-foreground',
+                )}
+              >
+                <Icon />
+                {label}
+              </button>
+            ))}
+          </nav>
+          <ThemeToggle className="ml-auto" />
+        </div>
       </header>
 
-      <Tabs value={area} onValueChange={changeArea}>
-        <TabsList className="h-10! w-full">
-          <TabsTrigger value="listening">
-            <Headphones />
-            Listening
-          </TabsTrigger>
-          <TabsTrigger value="reading">
-            <BookOpen />
-            Reading
-          </TabsTrigger>
-          <TabsTrigger value="writing">
-            <PenLine />
-            Writing
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
-
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
       {area === 'writing' ? (
         <WritingHome
           sessions={writing.sessions}
@@ -264,6 +274,7 @@ function App() {
           onDelete={reading.deleteSession}
         />
       )}
+      </main>
     </div>
   )
 }

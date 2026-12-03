@@ -3,6 +3,7 @@ import { ChevronDown, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { useConfirm } from '@/components/confirm-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { HomeSection } from '@/components/home-layout'
 import { usePlaylists } from '@/hooks/use-playlists'
 import { thumbnailUrl } from '@/lib/youtube'
 import { cn } from '@/lib/utils'
@@ -27,7 +28,7 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
 
   if (!enabled) {
     return (
-      <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+      <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
         To load playlists, add <code className="font-mono">VITE_YOUTUBE_API_KEY</code> to{' '}
         <code className="font-mono">.env.local</code> and restart the app.
       </p>
@@ -44,10 +45,10 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Playlists</h2>
-        <div className="flex items-center gap-1">
+    <HomeSection
+      title="Playlists"
+      actions={
+        <>
           <Button variant="ghost" size="sm" onClick={refresh} disabled={loading}>
             <RefreshCw data-icon="inline-start" className={cn(loading && 'animate-spin')} />
             {loading ? 'Loading…' : 'Refresh'}
@@ -60,8 +61,9 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
           >
             {adding ? <X /> : <Plus />}
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
 
       {adding && (
         <AddPlaylistForm
@@ -83,10 +85,10 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
                 type="button"
                 onClick={() => toggle(playlist.id)}
                 aria-expanded={isOpen}
-                className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
+                className="flex min-w-0 flex-1 items-center gap-3 p-4 text-left hover:bg-muted/40"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{playlist.name}</p>
+                  <p className="truncate font-medium">{playlist.name}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {[playlist.channel, `${playlist.videos.length} videos`].filter(Boolean).join(' · ')}
                   </p>
@@ -116,7 +118,7 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
             </div>
 
             {isOpen && (
-              <ul className="flex flex-col border-t md:grid md:grid-cols-2">
+              <ul className="grid border-t md:grid-cols-2">
                 {playlist.videos.length === 0 && (
                   <li className="p-3 text-sm text-muted-foreground">{loading ? 'Loading videos…' : 'No videos.'}</li>
                 )}
@@ -126,14 +128,14 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
                     <button
                       type="button"
                       onClick={() => onPickVideo({ ...video, playlistId: playlist.id })}
-                      className="flex w-full items-center gap-3 p-2 text-left hover:bg-muted"
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
                     >
                       <span className="w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
                       <img
                         src={thumbnailUrl(video.id)}
                         alt=""
                         loading="lazy"
-                        className="aspect-video w-20 shrink-0 rounded bg-muted object-cover"
+                        className="aspect-video w-24 shrink-0 rounded-md bg-muted object-cover"
                       />
                       <p className="line-clamp-2 min-w-0 flex-1 text-sm">{video.title}</p>
                       <VideoStatus session={latestByVideo.get(video.id)} />
@@ -145,7 +147,7 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
           </div>
         )
       })}
-    </section>
+    </HomeSection>
   )
 }
 
