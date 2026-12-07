@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { BookOpen, Headphones, Mic, PenLine } from 'lucide-react'
 import { useSessions } from '@/hooks/use-sessions'
 import { useReadingSessions } from '@/hooks/use-reading-sessions'
 import { useWritingSessions } from '@/hooks/use-writing-sessions'
 import { useSpeakingSessions } from '@/hooks/use-speaking-sessions'
+import { useRoute } from '@/hooks/use-route'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ExamTimer } from '@/components/exam-timer'
 import { cn } from '@/lib/utils'
@@ -32,60 +33,43 @@ import { nextPartToRecord, recordingKey } from '@/features/speaking/parts'
 import { fetchVideoTitle } from '@/lib/youtube'
 import { saveRecording } from '@/lib/recordings-db'
 
-const AREA_KEY = 'toefl-lab:area'
 const AREA_TABS = [
   { value: 'listening', label: 'Listening', icon: Headphones },
   { value: 'reading', label: 'Reading', icon: BookOpen },
   { value: 'writing', label: 'Writing', icon: PenLine },
   { value: 'speaking', label: 'Speaking', icon: Mic },
 ]
-const AREAS = AREA_TABS.map((a) => a.value)
-
-function loadArea() {
-  try {
-    const value = localStorage.getItem(AREA_KEY)
-    return AREAS.includes(value) ? value : 'listening'
-  } catch {
-    return 'listening'
-  }
-}
 
 function App() {
   const { sessions, createSession, updateSession, deleteSession, setKey } = useSessions()
   const reading = useReadingSessions()
   const writing = useWritingSessions()
   const speaking = useSpeakingSessions()
-  const [view, setView] = useState({ name: 'home' })
-  const [area, setArea] = useState(loadArea)
+  const [route, navigate] = useRoute()
+  const { area } = route
 
   // The tab capture is reused while recording again in the same practice; leaving it closes it.
-  const speakingSessionId = view.name === 'speaking' ? view.sessionId : null
+  const speakingSessionId = area === 'speaking' ? route.sessionId : null
   useEffect(() => () => releaseTabCapture(), [speakingSessionId])
 
-  const goHome = () => setView({ name: 'home' })
-
-  function changeArea(next) {
-    setArea(next)
-    try {
-      localStorage.setItem(AREA_KEY, next)
-    } catch {
-      // ignore
-    }
-  }
+  /** Opens an attempt; its URL (#/area/id) can be shared, e.g. to ask for an evaluation. */
+  const openSession = (sessionArea, sessionId, options) => navigate({ area: sessionArea, sessionId }, options)
+  const goHome = () => navigate({ area, sessionId: null })
+  const changeArea = (next) => navigate({ area: next, sessionId: null }, { replace: true })
 
   function startReading(test) {
     const id = reading.createSession(test)
-    setView({ name: 'reading', sessionId: id })
+    openSession('reading', id, { replace: route.sessionId != null })
   }
 
   function startWriting(test) {
     const id = writing.createSession(test)
-    setView({ name: 'writing', sessionId: id })
+    openSession('writing', id, { replace: route.sessionId != null })
   }
 
   function startSpeaking(data) {
     const id = speaking.createSession(data)
-    setView({ name: 'speaking', sessionId: id })
+    openSession('speaking', id)
     if (!data.title) {
       fetchVideoTitle(data.videoId).then((title) => {
         if (title) speaking.updateSession(id, (s) => (s.title ? {} : { title }))
@@ -112,8 +96,8 @@ function App() {
     }
   }
 
-  if (view.name === 'speaking') {
-    const speakingSession = speaking.sessions.find((s) => s.id === view.sessionId)
+  if (area === 'speaking' && route.sessionId) {
+    const speakingSession = speaking.sessions.find((s) => s.id === route.sessionId)
     if (speakingSession) {
       const finished = speakingSession.status === 'finished'
       return (
@@ -155,8 +139,8 @@ function App() {
     }
   }
 
-  if (view.name === 'writing') {
-    const writingSession = writing.sessions.find((s) => s.id === view.sessionId)
+  if (area === 'writing' && route.sessionId) {
+    const writingSession = writing.sessions.find((s) => s.id === route.sessionId)
     const test = writingSession && getWritingTest(writingSession.testId)
     if (writingSession && test) {
       const finished = writingSession.status === 'finished'
@@ -201,8 +185,8 @@ function App() {
     }
   }
 
-  if (view.name === 'reading') {
-    const readingSession = reading.sessions.find((s) => s.id === view.sessionId)
+  if (area === 'reading' && route.sessionId) {
+    const readingSession = reading.sessions.find((s) => s.id === route.sessionId)
     const test = readingSession && getReadingTest(readingSession.testId)
     if (readingSession && test) {
       const finished = readingSession.status === 'finished'
@@ -247,11 +231,11 @@ function App() {
     }
   }
 
-  const session = sessions.find((s) => s.id === view.sessionId)
+  const session = area === 'listening' && route.sessionId && sessions.find((s) => s.id === route.sessionId)
 
   // Practice and review share the same layout so the video player stays mounted when switching.
-  if ((view.name === 'practice' || view.name === 'review') && session) {
-    const isPractice = view.name === 'practice'
+  if (session) {
+    const isPractice = session.status !== 'finished'
     return (
       <SessionLayout
         session={session}
@@ -277,7 +261,6 @@ function App() {
                 const sections = finalizeSections(s.sections)
                 return { sections, section: 0, current: 0, status: 'finished' }
               })
-              setView({ name: 'review', sessionId: session.id })
             }}
           />
         ) : (
@@ -291,7 +274,6 @@ function App() {
                 const section = s.sections.length - 1
                 return { status: 'in-progress', section, current: s.sections[section].answers.length - 1 }
               })
-              setView({ name: 'practice', sessionId: session.id })
             }}
           />
         )}
@@ -302,10 +284,10 @@ function App() {
   return (
     <div className="flex min-h-(--app-height) flex-col">
       <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-6">
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="" className="size-7 rounded-md" />
-            <h1 className="text-base font-semibold tracking-tight">TOEFL Lab</h1>
+        <div className="mx-auto grid h-14 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:gap-6 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <img src="/logo.png" alt="" className="size-7 shrink-0 rounded-md" />
+            <h1 className="hidden truncate text-base font-semibold tracking-tight md:block">TOEFL Lab</h1>
           </div>
           <nav aria-label="Sections" className="flex items-center gap-1">
             {AREA_TABS.map(({ value, label, icon: Icon }) => (
@@ -320,11 +302,11 @@ function App() {
                 )}
               >
                 <Icon />
-                {label}
+                <span className="sr-only sm:not-sr-only">{label}</span>
               </button>
             ))}
           </nav>
-          <ThemeToggle className="ml-auto" />
+          <ThemeToggle className="justify-self-end" />
         </div>
       </header>
 
@@ -333,14 +315,14 @@ function App() {
         <SpeakingHome
           sessions={speaking.sessions}
           onStart={startSpeaking}
-          onOpen={(s) => setView({ name: 'speaking', sessionId: s.id })}
+          onOpen={(s) => openSession('speaking', s.id)}
           onDelete={speaking.deleteSession}
         />
       ) : area === 'writing' ? (
         <WritingHome
           sessions={writing.sessions}
           onStart={startWriting}
-          onOpen={(s) => setView({ name: 'writing', sessionId: s.id })}
+          onOpen={(s) => openSession('writing', s.id)}
           onDelete={writing.deleteSession}
         />
       ) : area === 'listening' ? (
@@ -348,21 +330,21 @@ function App() {
           sessions={sessions}
           onStart={(data) => {
             const id = createSession(data)
-            setView({ name: 'practice', sessionId: id })
+            openSession('listening', id)
             if (!data.title) {
               fetchVideoTitle(data.videoId).then((title) => {
                 if (title) updateSession(id, (s) => (s.title ? {} : { title }))
               })
             }
           }}
-          onOpen={(s) => setView({ name: s.status === 'finished' ? 'review' : 'practice', sessionId: s.id })}
+          onOpen={(s) => openSession('listening', s.id)}
           onDelete={deleteSession}
         />
       ) : (
         <ReadingHome
           sessions={reading.sessions}
           onStart={startReading}
-          onOpen={(s) => setView({ name: 'reading', sessionId: s.id })}
+          onOpen={(s) => openSession('reading', s.id)}
           onDelete={reading.deleteSession}
         />
       )}

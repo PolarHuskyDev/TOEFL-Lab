@@ -95,6 +95,68 @@ export const WRITING_FEEDBACK = {
         "I partly agree with the first student: in many cities, expanding bike lanes is a smart investment. These days, not everyone can afford a car, and for short trips of five or six blocks, taking a bus or driving makes little sense. A safe bike lane gives people a cheap, healthy and fast option.\nHowever, I think the answer depends on geography. In cities that are not flat, such as La Paz, Bolivia, cycling is much more difficult. Riding downhill is easy, but coming back up is exhausting, and on some steep routes it is actually faster to walk. In places like this, bike lanes would help very few people, so investing in public transport, like La Paz's cable cars, is the better choice. In short, each city should decide based on its terrain.",
     },
   },
+
+  // Writing Practice 2 — 2026-12-07
+  'bb84786b-3741-4773-b06e-e79993d90762': {
+    summary:
+      'Muy buen Build a Sentence (9/10): solo fallaste la posición de "ever". En las dos tareas escritas se entiende tu idea y la estructura es correcta (saludo/cierre en el email; postura + compañeros + idea nueva en la discusión), pero los errores de ortografía y los calcos del español (perjudicial, pass time, more happy) y algunas frases sin verbo bajan ambas a 3/5.\n\nPrioridades: 1) en el email, desarrolla cada punto con una frase completa (por qué necesitas la sala = examen concreto; qué solución quieres ahora); 2) reserva el último minuto para revisar ortografía (writing, been, regards, heard, mention); 3) usa comparativos correctos: happier, more … than.',
+    sentences: {
+      1: '"ever" va entre el auxiliar y el participio: Have you EVER been there? El orden es auxiliar (have) + sujeto (you) + adverbio de frecuencia (ever/never/already) + participio (been). "been ever" suena a español ("¿has estado alguna vez?").',
+    },
+    email: {
+      score: 3,
+      strengths: [
+        'Formato correcto: saludo, frase de cortesía inicial, cierre y firma.',
+        'Describes el problema desde el principio y terminaste dentro de los 7 minutos.',
+        'Tono educado al pedir ("Would it be possible…").',
+      ],
+      issues: [
+        {
+          note: 'Puntos pedidos incompletos: "por qué necesitas la sala" queda en una frase rota ("due we are in exam dates") y la solución que pides es solo para el futuro (actualizar la plataforma). Pide también algo para ti ahora: otra sala, una nueva reserva o prioridad esta semana.',
+        },
+        { quote: 'I am writting', fix: 'I am writing', note: 'Ortografía: writing lleva una sola t.' },
+        { quote: 'I reversed with anticipation', fix: 'I reserved a room in advance', note: '"reverse" = invertir/dar marcha atrás. "con anticipación" = in advance ("anticipation" es expectativa).' },
+        { quote: 'when I go to the room, it was already in use', fix: 'when I went to the room, it was already in use', note: 'Mantén el pasado en toda la historia: went.' },
+        { quote: 'This inconvenience was really perjudicial for me', fix: 'This was a serious problem for me', note: '"perjudicial" no existe en inglés; usa harmful, a problem o "it affected my studies".' },
+        { quote: 'Specifically, due we are in exam dates.', fix: 'I needed the room because I have final exams this week.', note: 'Frase sin verbo principal. "due" necesita "to" + sustantivo (due to my exams); con sujeto y verbo usa "because". "exam dates" → exam period / final exams.' },
+        { quote: 'in order to avoid this happen again in the future.', fix: 'to prevent this from happening again?', note: '"avoid" va con -ing, pero aquí suena mejor "prevent this from happening". Es una pregunta: termina con "?".' },
+        { quote: 'Best regarts', fix: 'Best regards', note: 'Ortografía.' },
+      ],
+      tips: [
+        'Una frase o dos por cada punto del enunciado, en el mismo orden: problema → por qué necesitas la sala → qué solución pides.',
+        'Da un detalle concreto (día, hora, número de sala, examen de qué materia): eso es la "elaboración" que puntúa ETS.',
+        'Apunta a 100–120 palabras; con 81 queda poco desarrollado.',
+      ],
+      improved:
+        'Dear Library Staff,\nI hope this email finds you well. I am writing about a problem with my study room reservation. I booked Room 3 online two days in advance for Tuesday at 4 p.m., but when I arrived, another group was already using it.\nThis was a serious problem for me because I have my final exams this week, and I needed a quiet place to prepare with my study group. We ended up studying in the noisy main hall.\nWould it be possible to reserve another room for me this Thursday afternoon? I would also suggest checking the booking system so that this does not happen to other students.\nThank you for your time and help.\nBest regards,\nWilber',
+    },
+    discussion: {
+      score: 3,
+      strengths: [
+        'Postura clara en la primera frase.',
+        'Mencionas a los dos compañeros y dices con cuál estás de acuerdo y por qué.',
+        'Aportas ideas nuevas (familia, creatividad) con "Beyond what has already been mentioned", un buen conector.',
+        'Llegaste a 107 palabras.',
+      ],
+      issues: [
+        { quote: 'workweek of four days will be better for the society', fix: 'a four-day workweek would be better for society', note: 'Compuesto con número delante: a four-day workweek (sin -s en "day"). "society" en general va sin "the". "would" para algo hipotético.' },
+        { quote: 'While student 2 doesn´t support it, because of attention needed on some companies.', fix: 'While Student 2 argues that some industries need constant attention, I agree more with Student 1 that people work better when they are well rested.', note: 'Una frase que empieza por "While" necesita una oración principal: únela a la siguiente. Usa el apóstrofo recto (doesn’t / doesn\'t), no la tilde ´.' },
+        { quote: 'ben', fix: 'been', note: 'Ortografía.' },
+        { quote: 'people will be more happy', fix: 'people would be happier', note: 'Adjetivos cortos: happy → happier (no "more happy").' },
+        { quote: 'they could pass more time with their family', fix: 'they could spend more time with their families', note: 'Calco: "pasar tiempo" = spend time. "pass time" significa entretenerse/matar el tiempo.' },
+        { quote: 'Sometime I head about a research that mencion', fix: 'I once heard about research showing', note: '"heard" (oír), no "head" (cabeza). "research" es incontable: sin "a". "mention" con t; aquí mejor "showing/found".' },
+        { quote: 'more revolutionary ideas that people that are working most time', fix: 'more creative ideas than people who work most of the time', note: 'Comparativo: more … THAN. Para personas, "who". "most of the time".' },
+        { quote: 'So even if people do not need that extra day, maybe it will be better for the companies.', note: 'La conclusión no queda clara: ¿quieres decir que el día libre beneficia a las empresas aunque la gente no lo necesite? Dilo directamente: "So a shorter week could benefit companies as well as workers."' },
+      ],
+      tips: [
+        'Usaste los 10 minutos completos: escribe más rápido el borrador y deja 1 minuto para revisar ortografía.',
+        'Desarrolla la idea nueva con un ejemplo concreto (un país o empresa que lo haya probado) en vez de "a research".',
+        'Busca 120–150 palabras con frases completas; cuantas menos frases rotas, más sube la nota.',
+      ],
+      improved:
+        'In my opinion, a four-day workweek would be better for society. While Student 2 argues that some industries need constant attention, I agree more with Student 1 that people work better when they are well rested.\nBeyond what has already been mentioned, I think people would be happier and could spend more time with their families. I once read about research showing that employees with more free time come up with more creative ideas than those who work most of the time. For example, when Iceland tested shorter workweeks, many workplaces kept the same productivity. So a four-day week could benefit companies as well as workers, as long as businesses that need constant service organize their staff in shifts.',
+    },
+  },
 }
 
 export function getWritingFeedback(sessionId) {

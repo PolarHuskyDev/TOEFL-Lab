@@ -1,10 +1,13 @@
+import { useState } from 'react'
+import { Pencil } from 'lucide-react'
 import { BandBreakdown } from '@/components/band-breakdown'
 import { Button } from '@/components/ui/button'
 import { formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { getWritingFeedback } from '@/data/writing/feedback'
 import { SentenceResult } from './BuildSentence'
-import { ExportAttempt, FeedbackSummary, TaskFeedback } from './Feedback'
+import { AnnotatedResponse, ExportAttempt, FeedbackSummary, TaskFeedback } from './Feedback'
+import { locateIssues } from './annotate'
 import { DiscussionPrompt, EmailHeader, EmailPrompt, ResponseBox } from './WritingTasks'
 import {
   DISCUSSION_LIMIT_MS,
@@ -142,6 +145,7 @@ const SOURCE = { auto: 'auto-checked', own: 'your rating', evaluator: 'evaluator
 
 function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, onRate, checklist, feedback, rubric, children }) {
   const words = wordCount(text)
+  const { placed, rest } = locateIssues(text, feedback?.issues)
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -164,11 +168,15 @@ function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, on
         </details>
         <div className="flex flex-col gap-2">
           {children}
-          <ResponseBox label={`Your ${title.toLowerCase()}`} value={text} readOnly minWords={minWords} />
+          {feedback ? (
+            <AnnotatedResponse text={text} placed={placed} improved={feedback.improved} label={`Your ${title.toLowerCase()}`} />
+          ) : (
+            <ResponseBox label={`Your ${title.toLowerCase()}`} value={text} readOnly minWords={minWords} />
+          )}
         </div>
       </div>
 
-      {feedback && <TaskFeedback feedback={feedback} />}
+      {feedback && <TaskFeedback feedback={feedback} issues={rest} />}
 
       <div className="flex flex-col gap-3 rounded-lg border p-3">
         <div>
@@ -179,44 +187,89 @@ function TaskReview({ title, prompt, text, timeMs, limitMs, minWords, rating, on
             ))}
           </ul>
         </div>
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Rate it (ETS 0–5 scale)</p>
+        <TaskRating title={title} rating={rating} onRate={onRate} evaluatorScore={feedback?.score} rubric={rubric} />
+      </div>
+    </section>
+  )
+}
+
+/**
+ * The 0–5 picker shows until the task has a score (yours or the evaluator's); after that only the
+ * score is shown, with Edit to change it.
+ */
+function TaskRating({ title, rating, onRate, evaluatorScore, rubric }) {
+  const [editing, setEditing] = useState(false)
+  const score = rating ?? evaluatorScore
+  const evaluated = score != null
+  const picking = editing || !evaluated
+
+  function pick(value) {
+    onRate(rating === value ? null : value)
+    setEditing(false)
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {picking ? (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium">Rate it (ETS 0–5 scale)</p>
+            {editing && (
+              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+            )}
+          </div>
           <div className="flex gap-1.5" role="radiogroup" aria-label={`Rating for ${title}`}>
-            {[0, 1, 2, 3, 4, 5].map((score) => (
+            {[0, 1, 2, 3, 4, 5].map((value) => (
               <button
-                key={score}
+                key={value}
                 type="button"
                 role="radio"
-                aria-checked={rating === score}
-                onClick={() => onRate(rating === score ? null : score)}
+                aria-checked={rating === value}
+                onClick={() => pick(value)}
                 className={cn(
                   'flex size-10 items-center justify-center rounded-md border text-sm font-semibold tabular-nums transition-colors hover:bg-accent',
-                  rating === score && 'border-primary bg-primary text-primary-foreground hover:bg-primary',
+                  rating === value && 'border-primary bg-primary text-primary-foreground hover:bg-primary',
                 )}
               >
-                {score}
+                {value}
               </button>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
             {rating == null
-              ? feedback?.score != null
-                ? `Using the evaluator’s score (${feedback.score}) until you rate it.`
+              ? evaluatorScore != null
+                ? `Using the evaluator’s score (${evaluatorScore}) until you rate it.`
                 : 'Pick a score using the guide below.'
               : rubric.find((r) => r.score === rating).text}
           </p>
-          <details>
-            <summary className="cursor-pointer text-xs text-muted-foreground">ETS scoring guide</summary>
-            <ul className="mt-2 flex flex-col gap-1 text-xs">
-              {rubric.map((r) => (
-                <li key={r.score}>
-                  <span className="font-semibold tabular-nums">{r.score}</span> — {r.text}
-                </li>
-              ))}
-            </ul>
-          </details>
+        </>
+      ) : (
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold tabular-nums text-primary-foreground">
+            {score}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{rating != null ? 'Your rating' : 'Evaluator’s score'} · {score}/5</p>
+            <p className="text-xs text-muted-foreground">{rubric.find((r) => r.score === score).text}</p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+            <Pencil data-icon="inline-start" />
+            Edit
+          </Button>
         </div>
-      </div>
-    </section>
+      )}
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">ETS scoring guide</summary>
+        <ul className="mt-2 flex flex-col gap-1 text-xs">
+          {rubric.map((r) => (
+            <li key={r.score}>
+              <span className="font-semibold tabular-nums">{r.score}</span> — {r.text}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
   )
 }
