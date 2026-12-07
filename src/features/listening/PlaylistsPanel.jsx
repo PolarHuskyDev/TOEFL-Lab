@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils'
 import { getBand } from '@/lib/toefl'
 import { getScore, isFullyGraded } from './score'
 
-export function PlaylistsPanel({ sessions, onPickVideo }) {
+export function PlaylistsPanel({ scope = 'listening', sessions, onPickVideo, renderStatus = VideoStatus }) {
   const confirm = useConfirm()
-  const { playlists, loading, refresh, addPlaylist, removePlaylist, enabled } = usePlaylists()
+  const { playlists, loading, refresh, addPlaylist, removePlaylist, enabled } = usePlaylists(scope)
   const [adding, setAdding] = useState(false)
   const [open, setOpen] = useState(() => new Set(playlists[0] ? [playlists[0].id] : []))
 
@@ -138,7 +138,7 @@ export function PlaylistsPanel({ sessions, onPickVideo }) {
                         className="aspect-video w-24 shrink-0 rounded-md bg-muted object-cover"
                       />
                       <p className="line-clamp-2 min-w-0 flex-1 text-sm">{video.title}</p>
-                      <VideoStatus session={latestByVideo.get(video.id)} />
+                      {renderStatus({ session: latestByVideo.get(video.id) })}
                     </button>
                   </li>
                 ))}

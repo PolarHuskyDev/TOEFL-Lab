@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { PLAYLISTS } from '@/data/playlists'
+import { PLAYLISTS, SPEAKING_PLAYLISTS } from '@/data/playlists'
 import { fetchPlaylist, hasApiKey } from '@/lib/youtube-api'
 import { parsePlaylistId } from '@/lib/youtube'
 
 const CACHE_KEY = 'toefl-lab:playlists'
-const USER_KEY = 'toefl-lab:user-playlists'
+
+/** Each area has its own default and user-added playlists. The video cache is shared. */
+const SCOPES = {
+  listening: { userKey: 'toefl-lab:user-playlists', defaults: PLAYLISTS },
+  speaking: { userKey: 'toefl-lab:speaking:user-playlists', defaults: SPEAKING_PLAYLISTS },
+}
 const MAX_AGE_MS = 12 * 60 * 60 * 1000 // refetch every 12 h
 
 function readJson(key, fallback) {
@@ -27,17 +32,18 @@ const readCache = () => readJson(CACHE_KEY, {})
 const writeCache = (cache) => writeJson(CACHE_KEY, cache)
 
 /** Playlists added by the user: [{ id, addedAt }] */
-function readUserPlaylists() {
-  const value = readJson(USER_KEY, [])
+function readUserPlaylists(scope) {
+  const value = readJson(SCOPES[scope].userKey, [])
   return Array.isArray(value) ? value : []
 }
-const writeUserPlaylists = (list) => writeJson(USER_KEY, list)
+const writeUserPlaylists = (scope, list) => writeJson(SCOPES[scope].userKey, list)
 
 /** Defaults first, then the user's playlists (in the order they were added). */
-function mergePlaylists(userPlaylists) {
-  const defaultIds = new Set(PLAYLISTS.map((p) => p.id))
+function mergePlaylists(scope, userPlaylists) {
+  const { defaults } = SCOPES[scope]
+  const defaultIds = new Set(defaults.map((p) => p.id))
   return [
-    ...PLAYLISTS.map((p) => ({ ...p, isDefault: true })),
+    ...defaults.map((p) => ({ ...p, isDefault: true })),
     ...userPlaylists.filter((p) => !defaultIds.has(p.id)).map((p) => ({ ...p, isDefault: false })),
   ]
 }
@@ -64,15 +70,15 @@ async function fetchPlaylists(list, force) {
 }
 
 /** Default + user-added playlists with their videos, cached in localStorage. */
-export function usePlaylists() {
-  const [userPlaylists, setUserPlaylists] = useState(readUserPlaylists)
+export function usePlaylists(scope = 'listening') {
+  const [userPlaylists, setUserPlaylists] = useState(() => readUserPlaylists(scope))
   const [cache, setCache] = useState(readCache)
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(
-    () => hasApiKey && mergePlaylists(readUserPlaylists()).some((p) => isStale(readCache()[p.id])),
+    () => hasApiKey && mergePlaylists(scope, readUserPlaylists(scope)).some((p) => isStale(readCache()[p.id])),
   )
 
-  const list = mergePlaylists(userPlaylists)
+  const list = mergePlaylists(scope, userPlaylists)
 
   const apply = useCallback((result) => {
     setCache(result.cache)
@@ -83,27 +89,27 @@ export function usePlaylists() {
   useEffect(() => {
     if (!hasApiKey) return
     let cancelled = false
-    fetchPlaylists(mergePlaylists(readUserPlaylists()), false).then((result) => {
+    fetchPlaylists(mergePlaylists(scope, readUserPlaylists(scope)), false).then((result) => {
       if (!cancelled) apply(result)
     })
     return () => {
       cancelled = true
     }
-  }, [apply])
+  }, [apply, scope])
 
   const refresh = useCallback(() => {
     if (!hasApiKey) return
     setLoading(true)
-    fetchPlaylists(mergePlaylists(readUserPlaylists()), true).then(apply)
-  }, [apply])
+    fetchPlaylists(mergePlaylists(scope, readUserPlaylists(scope)), true).then(apply)
+  }, [apply, scope])
 
   /** Validates the link, downloads the playlist and saves it. Throws an Error with a readable message. */
   const addPlaylist = useCallback(async (input) => {
     const id = parsePlaylistId(input)
     if (!id) throw new Error('That does not look like a YouTube playlist link.')
 
-    const current = readUserPlaylists()
-    if (mergePlaylists(current).some((p) => p.id === id)) throw new Error('This playlist is already in your list.')
+    const current = readUserPlaylists(scope)
+    if (mergePlaylists(scope, current).some((p) => p.id === id)) throw new Error('This playlist is already in your list.')
 
     const data = await fetchPlaylist(id)
 
@@ -112,22 +118,22 @@ export function usePlaylists() {
     setCache(nextCache)
 
     const nextUser = [...current, { id, addedAt: Date.now() }]
-    writeUserPlaylists(nextUser)
+    writeUserPlaylists(scope, nextUser)
     setUserPlaylists(nextUser)
     return id
-  }, [])
+  }, [scope])
 
   /** Only user-added playlists can be removed. */
   const removePlaylist = useCallback((id) => {
-    const nextUser = readUserPlaylists().filter((p) => p.id !== id)
-    writeUserPlaylists(nextUser)
+    const nextUser = readUserPlaylists(scope).filter((p) => p.id !== id)
+    writeUserPlaylists(scope, nextUser)
     setUserPlaylists(nextUser)
 
     const nextCache = readCache()
     delete nextCache[id]
     writeCache(nextCache)
     setCache(nextCache)
-  }, [])
+  }, [scope])
 
   const playlists = list.map((p) => {
     const data = cache[p.id]?.data

@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { BookOpen, Headphones, PenLine } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BookOpen, Headphones, Mic, PenLine } from 'lucide-react'
 import { useSessions } from '@/hooks/use-sessions'
 import { useReadingSessions } from '@/hooks/use-reading-sessions'
 import { useWritingSessions } from '@/hooks/use-writing-sessions'
+import { useSpeakingSessions } from '@/hooks/use-speaking-sessions'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ExamTimer } from '@/components/exam-timer'
 import { cn } from '@/lib/utils'
@@ -23,13 +24,20 @@ import { WritingLayout } from '@/features/writing/WritingLayout'
 import { WritingPractice } from '@/features/writing/WritingPractice'
 import { WritingReview } from '@/features/writing/WritingReview'
 import { PAGE_COUNT } from '@/features/writing/model'
+import { SpeakingHome } from '@/features/speaking/SpeakingHome'
+import { SpeakingPractice } from '@/features/speaking/SpeakingPractice'
+import { SpeakingReview } from '@/features/speaking/SpeakingReview'
+import { releaseTabCapture } from '@/features/speaking/use-tab-recorder'
+import { nextPartToRecord, recordingKey } from '@/features/speaking/parts'
 import { fetchVideoTitle } from '@/lib/youtube'
+import { saveRecording } from '@/lib/recordings-db'
 
 const AREA_KEY = 'toefl-lab:area'
 const AREA_TABS = [
   { value: 'listening', label: 'Listening', icon: Headphones },
   { value: 'reading', label: 'Reading', icon: BookOpen },
   { value: 'writing', label: 'Writing', icon: PenLine },
+  { value: 'speaking', label: 'Speaking', icon: Mic },
 ]
 const AREAS = AREA_TABS.map((a) => a.value)
 
@@ -46,8 +54,13 @@ function App() {
   const { sessions, createSession, updateSession, deleteSession, setKey } = useSessions()
   const reading = useReadingSessions()
   const writing = useWritingSessions()
+  const speaking = useSpeakingSessions()
   const [view, setView] = useState({ name: 'home' })
   const [area, setArea] = useState(loadArea)
+
+  // The tab capture is reused while recording again in the same practice; leaving it closes it.
+  const speakingSessionId = view.name === 'speaking' ? view.sessionId : null
+  useEffect(() => () => releaseTabCapture(), [speakingSessionId])
 
   const goHome = () => setView({ name: 'home' })
 
@@ -68,6 +81,78 @@ function App() {
   function startWriting(test) {
     const id = writing.createSession(test)
     setView({ name: 'writing', sessionId: id })
+  }
+
+  function startSpeaking(data) {
+    const id = speaking.createSession(data)
+    setView({ name: 'speaking', sessionId: id })
+    if (!data.title) {
+      fetchVideoTitle(data.videoId).then((title) => {
+        if (title) speaking.updateSession(id, (s) => (s.title ? {} : { title }))
+      })
+    }
+  }
+
+  /** Runs when a recording stops, even if the user already left the practice screen. */
+  async function saveSpeakingRecording(id, partId, blob, { mimeType, durationMs }) {
+    const key = recordingKey(id, partId)
+    try {
+      await saveRecording(key, blob)
+      speaking.updateSession(id, (s) => {
+        const recordings = {
+          ...s.recordings,
+          [partId]: { key, mimeType, size: blob.size, durationMs, recordedAt: Date.now() },
+        }
+        // Moves on to the next part still to record; once every part is recorded, shows the review.
+        const next = nextPartToRecord(recordings)
+        return next ? { recordings, activePart: next } : { recordings, status: 'finished' }
+      })
+    } catch {
+      window.alert('The recording could not be saved on this device (storage full or unavailable).')
+    }
+  }
+
+  if (view.name === 'speaking') {
+    const speakingSession = speaking.sessions.find((s) => s.id === view.sessionId)
+    if (speakingSession) {
+      const finished = speakingSession.status === 'finished'
+      return (
+        <SessionLayout
+          session={speakingSession}
+          title="Speaking practice"
+          subtitle="Speaking practice"
+          review={finished}
+          onExit={goHome}
+        >
+          {finished ? (
+            <SpeakingReview
+              key={speakingSession.id}
+              session={speakingSession}
+              onRecordPart={(partId) =>
+                speaking.updateSession(speakingSession.id, { status: 'in-progress', activePart: partId })
+              }
+              onScore={(partId, index, value) =>
+                speaking.updateSession(speakingSession.id, (s) => {
+                  const part = [...(s.scores?.[partId] ?? [])]
+                  part[index] = value
+                  return { scores: { ...s.scores, [partId]: part } }
+                })
+              }
+              onScorer={(scoredBy) => speaking.updateSession(speakingSession.id, { scoredBy })}
+              onDone={goHome}
+            />
+          ) : (
+            <SpeakingPractice
+              key={speakingSession.id}
+              session={speakingSession}
+              onRecorded={(partId, blob, meta) => saveSpeakingRecording(speakingSession.id, partId, blob, meta)}
+              onSelectPart={(partId) => speaking.updateSession(speakingSession.id, { activePart: partId })}
+              onReview={() => speaking.updateSession(speakingSession.id, { status: 'finished' })}
+            />
+          )}
+        </SessionLayout>
+      )
+    }
   }
 
   if (view.name === 'writing') {
@@ -244,7 +329,14 @@ function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-      {area === 'writing' ? (
+      {area === 'speaking' ? (
+        <SpeakingHome
+          sessions={speaking.sessions}
+          onStart={startSpeaking}
+          onOpen={(s) => setView({ name: 'speaking', sessionId: s.id })}
+          onDelete={speaking.deleteSession}
+        />
+      ) : area === 'writing' ? (
         <WritingHome
           sessions={writing.sessions}
           onStart={startWriting}

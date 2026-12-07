@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
  * The video is shown while practicing and hidden in review; the header button toggles it.
  * Video and content sit side by side on desktop.
  */
-export function SessionLayout({ session, title, review = false, timer, onExit, children }) {
+export function SessionLayout({ session, title, subtitle = 'Listening practice', review = false, timer, onExit, children }) {
   const [videoShown, setVideoShown] = useState(!review)
   const [prevReview, setPrevReview] = useState(review)
   if (review !== prevReview) {
@@ -22,7 +22,7 @@ export function SessionLayout({ session, title, review = false, timer, onExit, c
   return (
     <SessionShell
       title={session.title || title}
-      subtitle={review ? 'Review' : 'Listening practice'}
+      subtitle={review ? 'Review' : subtitle}
       onExit={onExit}
       actions={
         <>

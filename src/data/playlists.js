@@ -7,3 +7,6 @@ export const PLAYLISTS = [
   { id: 'PLDysj-2jpdTtsniblszfWEGsfHbFOFBYD' },
   { id: 'PLIi5X8tybGdDoPS_y5HCLFQlH6vP9JkKB' },
 ]
+
+/** Default playlists for the Speaking area (same format). */
+export const SPEAKING_PLAYLISTS = []
